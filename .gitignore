@@ -1,0 +1,11 @@
+# Large simulation outputs (checkpoints, raw fields, logs). Small summary
+# files we want to keep are copied to figures/ or committed explicitly.
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
