@@ -1,0 +1,217 @@
+"""
+Run a FIXED (non-moving) body in uniform flow and record the forces on it.
+
+Example:
+    python src/run_fixed.py --re 100 --D 20 --name re100_D20
+
+Writes into runs/<name>/:
+    config.json      all settings of the run
+    progress.log     one line every few thousand steps (open it to check on a run)
+    checkpoint.npz   full state, saved regularly; rerunning the same command
+                     RESUMES from it instead of starting over
+    timeseries.npz   time t* and force coefficients Cd, Cl at every step
+    fields.npz       final density/velocity field (for the vorticity picture)
+    run_info.json    wall-clock time and speed
+
+Settings follow VALIDATION_PLAN.md section 4.
+"""
+
+import argparse
+import json
+import os
+import time
+
+import numpy as np
+
+import lbm
+from shapes import make_mask
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def build_config(args):
+    """Turn command-line options into all derived simulation parameters."""
+    D = args.D
+    nx, ny = int(round(args.lx * D)), int(round(args.ly * D))
+    U = args.U
+    nu = U * D / args.re                 # kinematic viscosity from Re = U D / nu
+    tau = 3.0 * nu + 0.5                 # LBM relation nu = (tau - 1/2) / 3
+    steps_per_tstar = D / U              # one convective time t* = D / U
+    return dict(
+        name=args.name, shape=args.shape, angle_deg=args.angle,
+        Re=args.re, D=D, U=U, nx=nx, ny=ny,
+        xc=args.xc * D,                  # body centre, lattice units
+        yc=(ny - 1) / 2.0,               # exactly mid-channel (symmetric mask)
+        nu=nu, tau=tau, mach=U / np.sqrt(1 / 3),
+        blockage=D / ny,
+        tstar_end=args.tstar, steps_per_tstar=steps_per_tstar,
+        n_steps=int(round(args.tstar * steps_per_tstar)),
+        checkpoint_every=args.checkpoint_every,
+        perturb=dict(box_x_D=[1.0, 3.0], box_y_D=[0.0, 1.0], uy_over_U=0.1),
+    )
+
+
+def initial_state(cfg, solid):
+    """Uniform flow u = (U, 0), rho = 1, plus a small symmetry-breaking kick."""
+    ny, nx, D = cfg["ny"], cfg["nx"], cfg["D"]
+    rho = np.ones((ny, nx))
+    ux = np.full((ny, nx), cfg["U"])
+    uy = np.zeros((ny, nx))
+
+    # Perturbation: small upward velocity in a box just behind the body.
+    # A perfectly symmetric start could stay symmetric for a long time
+    # (shedding has to grow from round-off error); this kick just speeds up
+    # the start. It is gone long before the analysis window begins.
+    p = cfg["perturb"]
+    X, Y = np.meshgrid(np.arange(nx), np.arange(ny))
+    box = ((X >= cfg["xc"] + p["box_x_D"][0] * D) & (X <= cfg["xc"] + p["box_x_D"][1] * D)
+           & (Y >= cfg["yc"] + p["box_y_D"][0] * D) & (Y <= cfg["yc"] + p["box_y_D"][1] * D))
+    uy[box] = p["uy_over_U"] * cfg["U"]
+
+    ux[solid] = 0.0
+    uy[solid] = 0.0
+    return lbm.equilibrium(rho, ux, uy)
+
+
+def save_checkpoint(path, f, n_done, fx, fy, wall):
+    """Write atomically (temp file + rename) so a crash never leaves a broken checkpoint."""
+    tmp = path + ".tmp.npz"
+    np.savez(tmp, f=f, n_done=n_done, fx=fx[:n_done], fy=fy[:n_done], wall=wall)
+    os.replace(tmp, path)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--re", type=float, required=True, help="Reynolds number U D / nu")
+    ap.add_argument("--D", type=int, required=True, help="body size in lattice cells")
+    ap.add_argument("--name", required=True, help="run name (folder under runs/)")
+    ap.add_argument("--shape", default="circle")
+    ap.add_argument("--angle", type=float, default=0.0, help="body angle, degrees")
+    ap.add_argument("--U", type=float, default=0.08, help="inlet speed, lattice units")
+    ap.add_argument("--lx", type=float, default=40.0, help="domain length / D")
+    ap.add_argument("--ly", type=float, default=20.0, help="domain height / D")
+    ap.add_argument("--xc", type=float, default=10.0, help="body centre from inlet / D")
+    ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
+    ap.add_argument("--checkpoint-every", type=int, default=10000, help="steps")
+    args = ap.parse_args()
+
+    run_dir = os.path.join(REPO, "runs", args.name)
+    os.makedirs(run_dir, exist_ok=True)
+    cfg = build_config(args)
+    if cfg["tau"] <= 0.51:
+        raise SystemExit(f"tau = {cfg['tau']:.4f} <= 0.51: unstable, refusing to run")
+    if cfg["U"] > 0.1:
+        raise SystemExit("U > 0.1: Mach number too high for this validation")
+
+    solid = make_mask(cfg["nx"], cfg["ny"], cfg["D"], cfg["xc"], cfg["yc"],
+                      cfg["shape"], cfg["angle_deg"])
+    cfg["solid_nodes"] = int(solid.sum())
+    # Diameter of a circle with the same area as the staircase mask
+    cfg["D_effective_area"] = float(2 * np.sqrt(solid.sum() / np.pi))
+    with open(os.path.join(run_dir, "config.json"), "w") as fh:
+        json.dump(cfg, fh, indent=2)
+
+    n_steps = cfg["n_steps"]
+    fx = np.zeros(n_steps)
+    fy = np.zeros(n_steps)
+    ckpt = os.path.join(run_dir, "checkpoint.npz")
+    log_path = os.path.join(run_dir, "progress.log")
+
+    # ---- start fresh, or resume from checkpoint ----
+    if os.path.exists(ckpt):
+        d = np.load(ckpt)
+        f = d["f"].copy()
+        n_done = min(int(d["n_done"]), n_steps)
+        fx[:n_done] = d["fx"][:n_done]
+        fy[:n_done] = d["fy"][:n_done]
+        wall_before = float(d["wall"])
+        msg = f"RESUMED from checkpoint at step {n_done}"
+    else:
+        f = initial_state(cfg, solid)
+        n_done = 0
+        wall_before = 0.0
+        msg = "STARTED fresh"
+
+    log = open(log_path, "a")
+    def say(s):
+        line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {s}"
+        print(line, flush=True)
+        log.write(line + "\n")
+        log.flush()
+
+    say(f"{msg}: {cfg['name']}  Re={cfg['Re']} D={cfg['D']} grid={cfg['nx']}x{cfg['ny']} "
+        f"tau={cfg['tau']:.4f} Ma={cfg['mach']:.3f} steps={n_steps}")
+
+    f2 = f.copy()
+    omega = 1.0 / cfg["tau"]
+    U = cfg["U"]
+    ny = cfg["ny"]
+    fxr = np.zeros(ny)
+    fyr = np.zeros(ny)
+    norm = 0.5 * 1.0 * U**2 * cfg["D"]   # 1/2 rho U^2 D  (rho0 = 1)
+    nodes = cfg["nx"] * cfg["ny"]
+    mass0 = None
+
+    # Compile the kernel once before timing (first call triggers Numba).
+    t_c = time.time()
+    lbm.step(f, f2, solid, omega, U, fxr, fyr)
+    say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
+        "the warm-up step is not counted in the results")
+
+    log_every = max(1, int(round(10 * cfg["steps_per_tstar"])))   # every 10 t*
+    t0 = time.time()
+    n_start = n_done
+    while n_done < n_steps:
+        lbm.step(f, f2, solid, omega, U, fxr, fyr)
+        f, f2 = f2, f                        # swap buffers: output becomes input
+        fx[n_done] = fxr.sum()
+        fy[n_done] = fyr.sum()
+        n_done += 1
+
+        if n_done % log_every == 0 or n_done == n_steps:
+            elapsed = time.time() - t0
+            mlups = (n_done - n_start) * nodes / elapsed / 1e6
+            eta = (n_steps - n_done) * nodes / (mlups * 1e6)
+            rho, ux, uy = lbm.macroscopic(f)
+            fluid = ~solid
+            mass = rho[fluid].sum()
+            mass0 = mass if mass0 is None else mass0
+            ma_max = np.sqrt(ux**2 + uy**2)[fluid].max() * np.sqrt(3)
+            if not np.isfinite(mass):
+                say("NaN detected: simulation blew up. Stopping.")
+                save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + elapsed)
+                raise SystemExit(1)
+            say(f"step {n_done}/{n_steps}  t*={n_done / cfg['steps_per_tstar']:.1f}  "
+                f"Cd={fx[n_done - 1] / norm:.4f}  Cl={fy[n_done - 1] / norm:+.4f}  "
+                f"maxMa={ma_max:.3f}  mass/mass0-1={mass / mass0 - 1:+.2e}  "
+                f"{mlups:.1f} MLUPS  ETA {eta / 60:.1f} min")
+
+        if n_done % cfg["checkpoint_every"] == 0:
+            save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + time.time() - t0)
+
+    wall = wall_before + (time.time() - t0)
+    save_checkpoint(ckpt, f, n_done, fx, fy, wall)
+
+    # ---- final outputs ----
+    t_star = np.arange(1, n_steps + 1) / cfg["steps_per_tstar"]
+    np.savez(os.path.join(run_dir, "timeseries.npz"),
+             t_star=t_star, Cd=fx / norm, Cl=fy / norm)
+    rho, ux, uy = lbm.macroscopic(f)
+    ux[solid] = 0.0
+    uy[solid] = 0.0
+    np.savez_compressed(os.path.join(run_dir, "fields.npz"),
+                        rho=rho.astype(np.float32), ux=ux.astype(np.float32),
+                        uy=uy.astype(np.float32), solid=solid)
+    seg_mlups = (n_done - n_start) * nodes / (time.time() - t0) / 1e6 if n_done > n_start else None
+    info = dict(wall_seconds=wall, steps=n_steps, nodes=nodes,
+                mlups_this_session=seg_mlups,
+                mlups_overall=n_steps * nodes / wall / 1e6 if wall > 0 else None,
+                numba_threads=int(os.environ.get("NUMBA_NUM_THREADS", 0)) or os.cpu_count())
+    with open(os.path.join(run_dir, "run_info.json"), "w") as fh:
+        json.dump(info, fh, indent=2)
+    say(f"FINISHED in {wall / 60:.1f} min total ({info['mlups_overall']:.1f} MLUPS overall)")
+
+
+if __name__ == "__main__":
+    main()
