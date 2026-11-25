@@ -21,3 +21,16 @@ CPU cores.
   (same format as the other project repo; confirmed with `gh api user`).
 - Created `src/`, `runs/` (gitignored), `figures/`, README, LICENSE (MIT),
   DEVLOG, PAPER_NOTES, VALIDATION_PLAN, `.gitignore`, `requirements.txt`.
+
+## 2026-11-25 — Step 3: validation plan (pre-registered)
+
+Wrote `VALIDATION_PLAN.md` with targets, acceptance bands, grid check,
+domain/boundary settings, and analysis rules, and committed it before writing
+or running any solver code. Choices made here (not given in the brief):
+- Lattice inlet speed U = 0.08 (Mach 0.14). U = 0.05 would make τ = 0.515
+  at Re 200 / D 20, too close to the 0.51 stability limit; 0.1 would raise
+  compressibility error. 0.08 keeps every τ ≥ 0.524.
+- Run length 350 t*, analysis window = last 200 t* (≥ 33 periods).
+- Saturation check (2% Cl amplitude / 1% Cd between halves of the window).
+- Re = 200 Cd band interpreted as 1.17–1.54 (10% below 1.3 to 10% above 1.4).
+- Cl amplitude graded only at Re 100 (no target given for Re 200).
