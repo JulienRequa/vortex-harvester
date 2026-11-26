@@ -31,6 +31,9 @@ SAME_FREQ_TOL = 0.02
 ENERGY_TOL = 0.02
 ONSET_BAND = (4.25, 5.0)
 END_BAND = (7.0, 8.5)
+# Amendment 2 (frequency-based lock-in), written before any sweep result was read
+ST0 = 0.1713                   # fixed circle St, v012_re100_D20 (same method and grid)
+NEAR_RES_TOL = 0.10            # |f_n - f_St0|/f_St0 below this: F2 waived
 # ---------------------------------------------------------------------------
 
 
@@ -103,6 +106,14 @@ def analyse(name):
                       for a in np.arange(tw[0], tw[-1] - SETTLE_BLOCK_PERIODS * Tper, SETTLE_BLOCK_PERIODS * Tper)]
         locked = len(win_blocks) > 0 and min(win_blocks) >= LOCKIN_A
 
+    # Amendment 2: synchronised if F1 (lift and motion share a frequency) and
+    # F2 (the frequency moved from fixed-body shedding towards f_n)
+    f_st0 = ST0                                         # in 1/t*, since t* = tU/D
+    F1 = abs(f_cl - f_y) / f_y < SAME_FREQ_TOL
+    near_res = abs(fn - f_st0) / f_st0 < NEAR_RES_TOL
+    F2 = abs(f_y - fn) < abs(f_y - f_st0)
+    synced = bool(F1 and (F2 or near_res))
+
     res = dict(name=name, Ustar=Ustar, mstar=s["mstar"], zeta=s["zeta"], D=D,
                Re=cfg["Re"], collision=cfg.get("collision"), t_end=float(t[-1]),
                A_star=float(A), A_star_max=Amax, f_y=float(f_y), f_y_over_fn=float(f_y / fn),
@@ -110,7 +121,9 @@ def analyse(name):
                settled=bool(settled), last_block_amplitudes=[float(b) for b in blocks[-3:]],
                energy_ratio=energy_ratio, energy_check="PASS" if energy_ratio < ENERGY_TOL else "FAIL",
                Cp=Cp, Cd_mean=float(ts["Cd"][w].mean()), Cl_rms=float(clw.std()),
-               large_amplitude_branch=bool(locked))
+               large_amplitude_branch=bool(locked),
+               f_y_over_fSt0=float(f_y / f_st0), F1=bool(F1), F2=bool(F2), near_resonance=bool(near_res),
+               synchronised=synced)
 
     fig, ax = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
     ax[0].plot(t, y, lw=0.7)
@@ -136,11 +149,39 @@ def sweep(prefix):
         rs.append(analyse(n))
     rs.sort(key=lambda r: r["Ustar"])
     U = np.array([r["Ustar"] for r in rs])
-    on = np.array([r["large_amplitude_branch"] for r in rs])
+    rs = [r for r in rs if "stiff" not in r["name"]]
+    U = np.array([r["Ustar"] for r in rs])
     out = dict(prefix=prefix, runs=[{k: r[k] for k in ("name", "Ustar", "A_star", "A_star_max",
-                                                        "f_y_over_fn", "same_frequency", "settled",
+                                                        "f_y_over_fn", "f_y_over_fSt0", "F1", "F2",
+                                                        "near_resonance", "synchronised", "settled",
                                                         "energy_check", "large_amplitude_branch")}
                                     for r in rs])
+    # ---- Amendment 2: frequency-based onset/end (largest contiguous synchronised block) ----
+    sy = np.array([r["synchronised"] for r in rs])
+    blocks, j = [], 0
+    while j < len(rs):
+        if sy[j]:
+            k = j
+            while k + 1 < len(rs) and sy[k + 1]:
+                k += 1
+            blocks.append((j, k))
+            j = k + 1
+        else:
+            j += 1
+    fq = dict()
+    if blocks:
+        i0, i1 = max(blocks, key=lambda b: (b[1] - b[0], -b[0]))
+        fq.update(onset=float(U[i0]), end=float(U[i1]),
+                  onset_grade="PASS" if ONSET_BAND[0] <= U[i0] <= ONSET_BAND[1] else "FAIL",
+                  end_grade="PASS" if END_BAND[0] <= U[i1] <= END_BAND[1] else "FAIL",
+                  isolated=[float(u) for j, u in enumerate(U) if sy[j] and not (i0 <= j <= i1)])
+        fq["benchmark"] = "PASS" if fq["onset_grade"] == fq["end_grade"] == "PASS" else "FAIL"
+    else:
+        fq["benchmark"] = "FAIL (no synchronised run)"
+    out["frequency_rule_amendment2"] = fq
+    # ---- original amplitude rule (Section 4), kept visible ----
+    on = np.array([r["large_amplitude_branch"] for r in rs])
+    orig = dict()
     if on.any():
         ipk = int(np.argmax([r["A_star"] for r in rs]))
         i0 = ipk
@@ -150,13 +191,14 @@ def sweep(prefix):
         while i1 + 1 < len(rs) and on[i1 + 1]:
             i1 += 1
         onset, end = float(U[i0]), float(U[i1])
-        out.update(onset=onset, end=end, peak_A=rs[ipk]["A_star"], peak_Ustar=float(U[ipk]),
+        orig.update(onset=onset, end=end, peak_A=rs[ipk]["A_star"], peak_Ustar=float(U[ipk]),
                    onset_grade="PASS" if ONSET_BAND[0] <= onset <= ONSET_BAND[1] else "FAIL",
                    end_grade="PASS" if END_BAND[0] <= end <= END_BAND[1] else "FAIL",
                    isolated_branch_points=[float(u) for j, u in enumerate(U) if on[j] and not (i0 <= j <= i1)])
-        out["benchmark"] = "PASS" if out["onset_grade"] == out["end_grade"] == "PASS" else "FAIL"
+        orig["benchmark"] = "PASS" if orig["onset_grade"] == orig["end_grade"] == "PASS" else "FAIL"
     else:
-        out["benchmark"] = "FAIL (no large-amplitude branch)"
+        orig["benchmark"] = "FAIL (no large-amplitude branch)"
+    out["original_amplitude_rule_section4"] = orig
     out["energy_checks_all_pass"] = all(r["energy_check"] == "PASS" for r in rs)
     json.dump(out, open(os.path.join(FIG, f"{prefix}sweep.json"), "w"), indent=2)
 
@@ -169,7 +211,11 @@ def sweep(prefix):
     ax[0].set_xlabel("U*")
     ax[0].set_ylabel("amplitude / D")
     ax[0].legend(fontsize=8)
-    ax[1].plot(U, [r["f_y_over_fn"] for r in rs], "o-")
+    ax[1].plot(U, [r["f_y_over_fn"] for r in rs], "o-", label="f_y / f_n")
+    ax[1].plot(U, [ST0 * u for u in U], "--", color="0.5", label="fixed-body shedding St0·U*")
+    ax[1].plot(U[sy], [r["f_y_over_fn"] for r in rs if r["synchronised"]], "s", mfc="none",
+               ms=10, color="C3", label="synchronised (Amendment 2)")
+    ax[1].legend(fontsize=8)
     ax[1].axhline(1, color="k", ls=":", lw=0.8)
     ax[1].set_xlabel("U*")
     ax[1].set_ylabel("oscillation frequency / f_n")

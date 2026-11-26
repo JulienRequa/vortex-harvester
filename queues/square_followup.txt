@@ -1,0 +1,7 @@
+--re 200 --D 40 --shape square --angle 0 --name sqT_re200_D40_a0
+--re 200 --D 40 --shape square --angle 2 --name sqT_re200_D40_a2
+--re 200 --D 40 --shape square --angle 5 --name sqT_re200_D40_a5
+--re 200 --D 40 --shape square --angle 0 --xshift 0.5 --name sqT_re200_D40_a0_sh
+--re 100 --D 40 --shape square --angle 0 --name sqT_re100_D40_a0
+--re 200 --D 20 --shape square --angle 0 --name sqT_re200_D20_a0
+--re 200 --D 20 --shape square --angle 0 --xshift 0.5 --name sqT_re200_D20_a0_sh

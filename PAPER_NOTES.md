@@ -98,10 +98,7 @@ Square angle check (Re 200, D 40): mean lift vs small angle is strongly
 nonlinear (0.007 / 0.157 / 0.199 at 0 / 2 / 5°) and very grid-sensitive
 (D 20 gives 0.015 at 2°). Possible implication for the quasi-steady model
 (NOT adopted; owner decides): finer angle steps near 0° on the converged grid.
-**Caution:** at 0° our square disagrees with Sohankar et al. (1998) (St −7%,
-Cd +9–11%, rms lift 2.2×), so a numerical problem for sharp-cornered bodies
-is not ruled out. Not paper-ready.
-`figures/v011_square_Cl_vs_angle.png` (v0.1.1 method; TRT rerun pending owner OK).
+**Caution:** at 0° our v0.1.1 square vs the finest-grid results of Sohankar et al. (1998, Table IV, Re 200): St +1.7%, Cd +7%, rms lift +36%, so lift on sharp-cornered bodies is suspect until the pre-registered TRT square benchmark is run. (An earlier note compared against their coarse grid and overstated the gap as 2.2×.)
 
 ### 2.3 Spring-mounted body (FSI)
 TODO (V02). Proposed method: moving reference frame (`V02_PROPOSAL.md`).

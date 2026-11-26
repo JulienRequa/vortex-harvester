@@ -46,7 +46,8 @@ def build_config(args):
     return dict(
         name=args.name, shape=args.shape, angle_deg=args.angle,
         Re=args.re, D=D, U=U, nx=nx, ny=ny,
-        xc=args.xc * D,                  # body centre, lattice units
+        xc=args.xc * D + args.xshift,    # body centre, lattice units (+ optional sub-cell shift)
+        xshift_cells=args.xshift,
         yc=(ny - 1) / 2.0,               # exactly mid-channel (symmetric mask)
         nu=nu, tau=tau, mach=U / np.sqrt(1 / 3),
         blockage=D / ny,
@@ -130,6 +131,8 @@ def main():
     ap.add_argument("--lx", type=float, default=40.0, help="domain length / D")
     ap.add_argument("--ly", type=float, default=20.0, help="domain height / D")
     ap.add_argument("--xc", type=float, default=10.0, help="body centre from inlet / D")
+    ap.add_argument("--xshift", type=float, default=0.0,
+                    help="extra downstream shift of the body centre, in cells (0.5 = half-cell shift test)")
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
     ap.add_argument("--topbottom", choices=["open", "freeslip", "periodic"], default="open",
                     help="v0.1 used freeslip; v0.1.1+ default is open (far field + absorbing layers)")

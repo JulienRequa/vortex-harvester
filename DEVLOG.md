@@ -522,3 +522,28 @@ was at **Re 200** (above that threshold), not Re 100.
 It waited idle from 10:25 to 10:30 and was then started by hand. Owner limit
 now: max 2 background jobs (v0.2 sweep first priority, then grid study).
 Currently running: grid study D60 + v0.2 coarse sweep.
+
+## 2026-11-26 ~11:50 — Owner decisions; square follow-up and v0.2 Amendment 2 pre-registered
+
+Owner chose Option B for the square (after the v0.2 sweep), asked for a
+pre-registered Sohankar benchmark (Re 200 and Re 100), a frequency-based
+lock-in rule for the coarse sweep, a D = 30 amplitude confirmation at 3 U*,
+and a post-hoc (labelled) D30-D40-D60 report for the grid study.
+
+**Correction to my earlier Sohankar comparison.** Reading their Table IV
+fully: the values I compared against (St 0.165, Cd 1.415, rms lift 0.229)
+are from their COARSEST grid (Δ = 0.5, Table III). Their own refinement to
+Δ = 0.10 gives, at Re 200, St 0.150, Cd 1.462, rms lift 0.377 (they report
+a 64% rms-lift change with grid). Against these, our v0.1.1 BGK D40 square
+is St +1.7%, Cd +7.0%, rms lift +36% (not 2.2×). The sharp-corner concern
+is smaller than I said but rms lift is still well off. Their top/bottom
+boundaries are frictionless walls at H = 20d (5% blockage), not open.
+
+**Tested fact (geometry, no flow):** at 0° with the centre on a whole cell,
+116 of 230 boundary links of the D20 square have wall fraction q < 0.05
+(front/back faces on nodes). With a +0.5-cell shift all links have q = 0.5.
+
+Code: `run_fixed.py --xshift` (default 0, no effect on running sweep);
+`analyze_spring.py` adds the Amendment 2 frequency rule, keeping the
+original amplitude rule in the output. Queue: queues/square_followup.txt
+(7 runs; D20 unshifted TRT control added, explained in VALIDATION_PLAN).
