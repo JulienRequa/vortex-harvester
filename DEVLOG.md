@@ -270,3 +270,26 @@ identical across all shapes, and some sensitivity check should be planned.
 The secondary Cl criterion (≤ 0.396) is now missed by 0.6% on the fine grid.
 Per the plan it does not change the run's PASS verdict. Recorded as a
 secondary FAIL and not re-graded.
+
+## 2026-11-26 — Step 1: tag v0.1-validation, push, release
+
+Approved by the project owner. Annotated tag `v0.1-validation` on 9521942.
+Pushed `main` and the tag to origin. Created a GitHub release with notes
+stating: fine grid passes primary targets at Re 100 and 200; coarse Re 100
+fails Cd (coarse = screening only, with documented bias); fine Re 100
+secondary Cl misses by 0.6%; lift is boundary-sensitive by a few %.
+
+## 2026-11-26 — Step 2: pypdf installed; VIV benchmark confirmation (partial)
+
+`pip install pypdf` (7.1.1), approved; added to requirements.txt.
+The requested primary sources (Singh & Mittal 2005; Prasanth & Mittal 2008)
+are paywalled. No legal free copy was found (the author's page links only
+to DOIs; the IAS repository says "full text not available"). Read in full
+with pypdf instead: Menon & Mittal 2021 (JFM 907 A37; arXiv 2006.11649),
+which gives Re = 100, ζ = 0, m* = 10: lock-in ends between U* = 7.5 and 8.0.
+Onset U* ≈ 4.6 comes from Cheng et al. 2024 (HTML text). The peak amplitude
+at exactly Re = 100 is **not confirmed from any full text**: it sits in
+figures I cannot render, and the ~0.6D figure is from an abstract with
+varying Re. Found inconsistent mass-ratio definitions across papers (factor
+up to ~2.5); this must be resolved before freezing the V02 plan. Details in
+V02_PROPOSAL.md §2b.

@@ -174,6 +174,39 @@ or you approve installing a PDF-text tool (e.g. `poppler`).
 A useful bonus check at **air-like** m* is the published observation that
 higher m* narrows the lock-in range. That one is qualitative only.
 
+### 2b. Benchmark confirmation attempt — 2026-11-26 (after installing pypdf)
+
+**Could not confirm from the two requested primary sources.** Singh & Mittal
+(2005, JFS 20, 1085–1104, doi:10.1016/j.jfluidstructs.2005.05.011) and
+Prasanth & Mittal (2008, JFM 594, 463–491, doi:10.1017/S0022112007009202) are
+paywalled. The author's homepage links only to the DOIs, and the Indian
+Academy of Sciences repository lists the 2005 paper with "full text not
+available". **Someone with library access needs to get these two PDFs.**
+
+What I could confirm from full text read with pypdf (PDF text treated as data):
+
+| Source (full text read) | Setup | Confirmed |
+|---|---|---|
+| Menon & Mittal (2021), JFM 907, A37, doi:10.1017/jfm.2020.854 (arXiv:2006.11649) | Re = 100 fixed, ζ = 0 ("zero structural damping"), m* = 10, U* varied by stiffness; f_n in vacuum | Circle still in the lower branch (locked in) at U* = 7.5; "U* = 8.0 ... lies beyond the lower branch (the so-called desynchronization regime)" → **lock-in ends between U* = 7.5 and 8.0**. Lock-in start and peak amplitude only appear in a figure (Fig. 5a) I could not render. |
+| Cheng, Lien & Dowell (2024), arXiv:2406.04538 (HTML text) | Re = 100, m* = 10, ζ = 0, compared with Singh & Mittal 2005 | "rapid increase around Ur ≈ 4.6" → **lock-in starts at U* ≈ 4.6** |
+| Pigazzini et al. (2019), J. Mar. Sci. Tech. 24, 1078–1091 | Re ~10⁴ (not our case) | Quotes Bahmani & Akbari: at Re ~10² and m* ~10², amplitude "always upwardly bounded by the conventional value of 0.6". Useful context for air-like m*. |
+
+Still from abstracts only (not full text): peak ≈ 0.6D at m* = 10 (Prasanth
+& Mittal 2008 blockage paper); a citing paper summarises Singh & Mittal 2005
+as lock-in over "U* ≈ 5–8" (secondhand).
+
+**Mass-ratio definition warning.** Menon & Mittal define m* = 2m/(ρD²) in
+their Eq. 2.3 but write m* = m/ρD² in their appendix. Cheng et al. use
+μ = m/(ρD²) (with added mass inside m). Brahmini Priya et al. use 4m/(πρD²).
+These conventions differ by up to a factor of ~2.5 in actual mass, and at
+low m* the lock-in range depends on mass. **The exact convention of Singh &
+Mittal 2005 must be checked before the V02 validation plan is frozen**, or
+the benchmark could be run at the wrong mass.
+
+Provisional bands (if the PDFs cannot be obtained): onset 4.3–5.0, end
+7.5–8.5, peak A/D 0.50–0.65, with m* = 10 in the definition of whichever
+source the bands are taken from.
+
 ## 3. How harvested power is measured
 
 The damper force is c·ẏ, so the instantaneous power it absorbs is
