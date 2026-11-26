@@ -1,0 +1,2 @@
+# Grid-study addition (owner decision 2026-11-26): circle Re 200 D60, v0.1.2
+gs_v012_re200_D60   --re 200 --D 60

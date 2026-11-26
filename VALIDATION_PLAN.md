@@ -546,3 +546,30 @@ that D = 40 passed (0.31% from D = 60). At Re 200 it agrees with D = 40 to
 proven convergence. Caveats: this is shown for the circle only; sharp-
 cornered shapes (the square check) may need finer grids. Cost of D = 30 is
 about (30/40)³ ≈ 0.42× a D = 40 run. **D = 30 not adopted; owner decides.**
+
+## D30 adoption test — pre-registered 2026-11-26 (owner decision), BEFORE the runs below
+
+New runs (v0.1.2, same settings as the grid study / square follow-up):
+- `gs_v012_re200_D60`: circle, Re 200, D = 60.
+- `sqT_re200_D30_a0`: square, 0°, Re 200, D = 30, unshifted (added to the
+  square follow-up queue).
+
+**Re 200 D60, as an addition to the grid study:** graded with the same
+convergence rule as Re 100: lift converged at D = 40 if
+|Cl(D40) − Cl(D60)|/Cl(D60) < 2%. Richardson on the three finest grids
+(D = 30, 40, 60) and its error bar are also reported, with the same
+reliability rules. The earlier Re 200 verdict (FLAGGED, 6.7% from
+D = 20/30/40) stays recorded as written.
+
+**D30 becomes the grid for power and lift-based results ONLY if all hold:**
+- a. Circle, Re 100: |Cl(D30) − Cl(D60)|/Cl(D60) < 2%.
+  *Disclosure: this part was already measured and seen (0.31%) before this
+  rule was written.*
+- b. Circle, Re 200: |Cl(D30) − Cl(D60)|/Cl(D60) < 2% (new D60 run; not yet run).
+- c. Square, 0°, Re 200, TRT: rms Cl and mean Cd of D = 30 each within 2%
+  of D = 40 (sqT_re200_D30_a0 vs sqT_re200_D40_a0; neither run yet).
+  Cl = lift amplitude as defined for the circle analysis; rms Cl = standard
+  deviation over the analysis window.
+
+If any part fails, D = 40 stays the power grid. D = 20 stays screening-only
+either way. Even if all pass, D = 30 is adopted only after the owner confirms.

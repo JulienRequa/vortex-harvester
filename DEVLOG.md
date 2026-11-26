@@ -559,3 +559,8 @@ lift 0.31% / 6.7%, power first estimates 0.62% / 13.4%; Re 200 FLAGGED.
 Post-hoc (labelled) D30 analysis also recorded; D30 not adopted.
 Grid-study slot is now free; per owner, nothing else starts until the sweep
 finishes (square and D30 confirmation runs wait for it).
+
+## 2026-11-26 ~13:05 — D30 adoption test pre-registered; Re 200 D60 launched
+Owner decision: run circle Re 200 D60 now in the free slot; add square D30 0°
+to the square queue; pre-register the D30 adoption test (VALIDATION_PLAN.md).
+Part (a) was already seen (0.31%) and is disclosed as such.
