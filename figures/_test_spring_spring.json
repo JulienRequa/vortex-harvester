@@ -1,0 +1,26 @@
+{
+  "name": "_test_spring",
+  "Ustar": 5.0,
+  "mstar": 10.0,
+  "zeta": 0.0,
+  "D": 20,
+  "Re": 100.0,
+  "collision": "bgk",
+  "t_end": 60.0,
+  "A_star": 0.13991962778782047,
+  "A_star_max": 0.46744540860077455,
+  "f_y": 0.1734749436459745,
+  "f_y_over_fn": 0.8673747182298724,
+  "f_lift": 0.170833988716454,
+  "same_frequency": true,
+  "settled": false,
+  "last_block_amplitudes": [
+    0.43765723766230535
+  ],
+  "energy_ratio": 0.44216089897883487,
+  "energy_check": "FAIL",
+  "Cp": 0.0,
+  "Cd_mean": 1.5852642742714864,
+  "Cl_rms": 0.37539977474304154,
+  "large_amplitude_branch": true
+}
