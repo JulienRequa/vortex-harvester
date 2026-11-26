@@ -1,0 +1,128 @@
+# V02 validation plan — spring-mounted circular cylinder, moving reference frame
+
+Written and committed **before any v0.2 run** (2026-11-26). Targets, analysis
+rules and pass/fail criteria must not change after results are seen. If
+something turns out wrong, it is logged in DEVLOG.md and amended in a dated
+section at the bottom; the original text stays visible.
+
+## 1. Method (summary; details in V02_PROPOSAL.md, Option A)
+
+- Fluid solver: the method selected in VALIDATION_PLAN.md (v0.1.2 TRT if it
+  passed, otherwise v0.1.1 BGK), with interpolated bounce-back and open
+  top/bottom boundaries, absorbing layers on all four edges, domain
+  40D × 20D, cylinder at 10D, U = 0.08 lattice units. Every later shape uses
+  **identical boundaries and settings**.
+- **Moving reference frame.** The grid moves with the cylinder, which can
+  only move transversely (y). In the cylinder's frame:
+  - the free stream is (U, −ẏ). It is imposed at the inlet (Zou–He), at the
+    open top/bottom edges, and as the absorbing-layer target;
+  - every fluid node feels a uniform fictitious body force per unit mass
+    g = −ÿ (Guo forcing scheme, split into symmetric/antisymmetric parts
+    for TRT).
+- **Fluid force on the body:** momentum exchange, as validated for the fixed
+  cylinder. Pressure and viscous stress are the same in the lab and the
+  translating frame, so no correction is needed.
+- **Structure:** m·ÿ + c·ẏ + k·y = F_y (per unit span), advanced once per LBM
+  step with the Newmark average-acceleration scheme (β = ¼, γ = ½), using
+  the fluid force from the current step (explicit, staggered coupling). The
+  body acceleration used for the fictitious force is that of the previous
+  step.
+- **Initial condition:** body at rest at y = 0; flow initialised as in the
+  fixed runs (uniform stream + small perturbation).
+
+## 2. Definitions (stated explicitly)
+
+Following **Menon & Mittal (2021), J. Fluid Mech. 907, A37, Eq. 2.3**:
+
+    m*·d²y*/dt*² + k*·y* = C_L,   m* = 2m/(ρD²),   k* = 2k/(ρU²),
+    y* = y/D, t* = tU/D, C_L = L/(½ρU²D).
+
+This equation is dimensionally consistent only with m* = 2m/(ρD²), so that
+is the definition used. (Their appendix writes m* = m/ρD² for a different
+case. The inconsistency is noted, and Section 6 checks its effect.)
+
+- **m* = 10** → m = 5ρD² per unit span (= 6.37 × the displaced fluid mass
+  ρπD²/4).
+- Reduced velocity U* = U/(f_n·D), with f_n = (1/2π)√(k/m), the natural
+  frequency **in vacuum**. U* is varied through the stiffness k; Re = 100 is
+  fixed.
+- Structural damping ζ = c / (2√(km)) = **0** for the benchmark.
+
+## 3. Benchmark targets (Re = 100, m* = 10 as above, ζ = 0)
+
+| Quantity | Literature | Source | Accept |
+|---|---|---|---|
+| Lock-in onset (first U* on the large-amplitude branch) | ≈ 4.6 | Cheng, Lien & Dowell 2024 (arXiv:2406.04538, text; Re 100, m* = 10, ζ = 0) | **4.25 ≤ U* ≤ 5.0** |
+| Lock-in end (last U* on the large-amplitude branch) | between 7.5 and 8.0 | Menon & Mittal 2021 (text: circle locked in at U* = 7.5, desynchronised at 8.0) | **7.0 ≤ U* ≤ 8.5** |
+| Peak amplitude A*max | ≈ 0.6 (abstract of Prasanth & Mittal 2008, Re varying) | **UNCONFIRMED** for exactly this case | report only (not graded) |
+
+The tolerance bands are wider than the literature values because the sweep
+resolution is 0.25 in U* and the low-Re branch ends are known to be
+hysteretic (Singh & Mittal 2005).
+
+**Benchmark PASS = onset AND end both inside their bands**, on the coarse
+sweep, and confirmed on the converged grid (Section 5).
+
+## 4. Measurements and analysis rules
+
+- **Large-amplitude branch / lock-in (operational definition):** settled
+  amplitude A* ≥ 0.1. Also reported: the dominant frequency of y (FFT), its
+  ratio to f_n, and whether lift and displacement share the same dominant
+  frequency (within 2%).
+- **Amplitude A*:** ½ × (mean of y maxima − mean of y minima)/D over the
+  analysis window (the same definition as for Cl). A*max = largest |y|/D in
+  the window, also reported.
+- **Frequency:** FFT of y over the analysis window (Hann window, 8×
+  zero-padding, parabolic peak refinement), as for St.
+- **Settling criterion:** split the run into consecutive blocks of 10
+  oscillation periods. Settled when the block-mean amplitude changes by
+  < 1% between the last two blocks. Analysis window = the last 200 t*
+  (≥ 20 periods at all tested U*).
+- **Run length:** 500 t*. If not settled, extend to 800 t*. If still not
+  settled (e.g. quasi-periodic beating outside lock-in), report "not settled"
+  and use the window's A*max; such a case counts as lock-in only if
+  A* ≥ 0.1 throughout the last 200 t*.
+- **Energy check (ζ = 0):** with no damper, no energy leaves the structure on
+  average, so the mean fluid power ⟨F_y·ẏ⟩ over the window must be ≈ 0:
+  |⟨F_y·ẏ⟩| / (rms F_y · rms ẏ) < 0.02. Failing this flags a numerical
+  problem (graded as a health check for every run).
+- **Harvested power (used from the shape study onwards; zero here because
+  ζ = 0):** P(t) = c·ẏ², P̄ = time average over whole cycles in the window,
+  C_P = P̄ / (½ρU³D). Check: ⟨F_y·ẏ⟩ = P̄ within 1%.
+
+## 5. Runs
+
+1. **Unit test of the structural integrator (no fluid):** free vibration
+   from y₀ = 0.1D, ζ = 0 and ζ = 0.05. Must match the exact solution to
+   relative error < 1e-4 over 10 periods (amplitude and phase).
+2. **Zero-motion check:** a very stiff spring (U* = 0.5) must reproduce the
+   fixed-cylinder St and Cd of the selected method within 0.5%.
+3. **Coarse sweep (D = 20, screening):** U* = 3.0, 3.5, 4.0, 4.25, 4.5,
+   4.75, 5.0, 5.5, 6.0, 6.5, 7.0, 7.25, 7.5, 7.75, 8.0, 8.25, 8.5, 9.0
+   (18 runs).
+4. **Converged-grid confirmation** (the grid chosen by the lift grid study):
+   U* at the coarse onset, the coarse end, the U* of peak amplitude, and one
+   just outside each end (5 runs; 3 if the converged grid is D = 60:
+   onset, end, peak). The onset and end are graded on these too: each must
+   be on the same side of A* = 0.1 as on the coarse grid.
+
+## 6. Mass-ratio definition sensitivity (report only)
+
+Coarse grid, the same run settings, at double the mass (m* = 20 in Eq. 2.3,
+i.e. m/(ρD²) = 10, the appendix reading), at U* = 4.0, 4.5, 5.0, 7.0, 7.5,
+8.0, 8.5. This shows how much the definition ambiguity moves the lock-in
+ends.
+
+## 7. Known limitations (stated in advance)
+
+- Each run starts from rest. The hysteresis at the ends of lock-in (two
+  possible responses depending on history) is not explored.
+- 2D, Re = 100 (laminar, 2D is physical here).
+- Explicit coupling is fine at m* = 10 (added mass ≈ 1.57 in these units,
+  well below m*). Air-like m* in the hundreds is even safer.
+
+---
+
+## Amendments
+
+_(none)_
