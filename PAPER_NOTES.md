@@ -81,6 +81,25 @@ criterion was therefore not met (4 of 6 gaps smaller, 5 needed). Paper
 point: the coarse grid is fine for St/Cd screening, while lift (and hence
 power) needs the fine grid. Figure: `figures/v011_convergence.png`.
 
+### 2.2c FINAL fluid method: v0.1.2 (interpolated bounce-back + open boundaries + TRT), 2026-11-26
+
+| Re | D | St | mean Cd | Cl amplitude | run |
+|---|---|---|---|---|---|
+| 100 | 40 | 0.172 (ref. 0.164) | 1.418 (ref. 1.33) | 0.356 (ref. 0.33) | v012_re100_D40 |
+| 200 | 40 | 0.202 (2D ref. 0.19–0.20) | 1.412 (ref. 1.3–1.4) | 0.722 | v012_re200_D40 |
+
+All targets PASS on both grids. Coarse-vs-fine: St ≤ 0.3%, Cd 0.1%, lift
+2.8% (Re 100) / 6.6% (Re 200). Methods story for the paper (one paragraph):
+staircase → interpolated walls fixed St/Cd convergence; BGK → TRT reduced
+the lift grid dependence; lift remains the slowest-converging quantity, so
+power is computed on the converged grid (grid study, Section 2.2d).
+
+Square angle check (Re 200, D 40): mean lift vs small angle is strongly
+nonlinear (0.007 / 0.157 / 0.199 at 0 / 2 / 5°) and very grid-sensitive
+(D 20 gives 0.015 at 2°). This is relevant to the quasi-steady model: it
+needs fine angle steps near 0° on the converged grid.
+`figures/v011_square_Cl_vs_angle.png` (v0.1.1 method; to be redone with v0.1.2).
+
 ### 2.3 Spring-mounted body (FSI)
 TODO (V02). Proposed method: moving reference frame (`V02_PROPOSAL.md`).
 Validation vs low-m* VIV benchmark at Re = 100.

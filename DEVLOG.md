@@ -455,3 +455,31 @@ What this means:
 3. For the QS model this suggests finer angle steps near 0° (e.g. 0, 0.5, 1,
    1.5, 2, 3, 5°), the converged grid, and longer averaging at 0°.
 No criterion changed; verdict stays FAIL.
+
+## 2026-11-26 — Step 3 result: v0.1.2 TRT → PASS, adopted
+
+Queue `queues/v012.txt` (under caffeinate). All four runs PASS all targets
+(Re 100 secondary Cl included), all saturated.
+
+| | v0.1.1 (BGK) St / Cd / Cl | v0.1.2 (TRT) St / Cd / Cl |
+|---|---|---|
+| Re 100 D20 | 0.1709 / 1.415 / 0.341 | 0.1713 / 1.419 / 0.346 |
+| Re 100 D40 | 0.1718 / 1.417 / 0.354 | 0.1718 / 1.418 / 0.356 |
+| Re 200 D20 | 0.2010 / 1.384 / 0.663 | 0.2020 / 1.410 / 0.675 |
+| Re 200 D40 | 0.2019 / 1.403 / 0.714 | 0.2017 / 1.412 / 0.722 |
+
+Grid gaps (TRT vs BGK): Re 100 St 0.30/0.51, Cd 0.10/0.11, Cl 2.80/3.74 %;
+Re 200 St 0.17/0.42, Cd 0.10/1.37, Cl 6.61/7.03 %. Pre-registered rule →
+**PASS** (`src/report_v012.py`, `figures/v012_report.json`).
+
+Interpretation: TRT made the coarse grid agree better with the fine one for
+everything, mostly by raising the coarse-grid lift and drag (consistent with
+the "effective wall position depends on τ" explanation, which predicts
+exactly this kind of coarse-grid shift). This is consistent with, but does
+not prove, that explanation. The Re 200 lift gap remains large (6.6%): TRT
+helps but is not the whole story. The grid study quantifies what is left.
+
+TRT is now the default (`--collision trt`). Last method change before v0.2.
+
+Grid study launched (D30 at Re 100 and 200; D60 at Re 100), method v0.1.2,
+reusing `v012_*_D20/D40` as pre-registered.
