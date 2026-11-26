@@ -3,3 +3,4 @@ numpy==1.26.4        # arrays and FFTs
 scipy==1.13.1        # signal processing helpers (peak finding, windows)
 matplotlib==3.8.4    # plots and figures
 numba==0.59.1        # compiles the solver's inner loops to machine code (~50-100x faster than pure Python)
+pypdf==7.1.1         # reading literature PDFs (benchmark values); not used by the solver
