@@ -293,3 +293,37 @@ figures I cannot render, and the ~0.6D figure is from an abstract with
 varying Re. Found inconsistent mass-ratio definitions across papers (factor
 up to ~2.5); this must be resolved before freezing the V02 plan. Details in
 V02_PROPOSAL.md §2b.
+
+## 2026-11-26 — Step 3: v0.1.1 plan, then code
+
+Plan written into VALIDATION_PLAN.md (v0.1.1 section) and committed before
+any code. Code changes:
+- `lbm.step`: new arguments `qlink`, `interp` (Bouzidi linear interpolated
+  bounce-back), `ux_inf, uy_inf` (free-stream vector, ready for the moving
+  frame), `tb_mode` (0 free-slip, 1 periodic, 2 open far field). The
+  momentum-exchange force uses the actual leaving + returning populations.
+  The Zou–He inlet now accepts uy_inf.
+- `shapes.py`: `inside()` point test, `link_fractions()` (bisection for the
+  wall position q on each boundary link), new `square` shape.
+- `run_fixed.py`: `--bounceback {interp,halfway}` (default interp),
+  `--topbottom {open,freeslip,periodic}` (default open; open adds top/bottom
+  absorbing layers). Config records boundary-link and fallback counts.
+- `analyze.py`: records mean Cl and the method; only circle runs are graded
+  against circle targets.
+- `src/run_queue.sh` + `queues/v011.txt`: generic run queue.
+
+Sanity tests (not graded):
+1. Old method (halfway + free-slip) reproduces `re100_D20_a2` over the first
+   20 t* to 4e-13 in Cd and Cl (round-off). v0.1 behaviour is preserved
+   exactly.
+2. Wall positions from bisection lie on the true shape to < 6e-7 cells
+   (circle; square at 0° and 2°).
+3. Re 200, D 20, interp + open, 80 t*: stable, shedding, 0 fallback links,
+   ~200 MLUPS (no speed loss).
+
+Small deviation from the plan text, logged here: the plan said a link with
+q < ½ and no second fluid node would use the q ≥ ½ formula. For small q
+that formula extrapolates with weight 1/(2q) and can be unstable, so the
+code uses plain bounce-back for such links instead. The configs record that
+there are **0** such links for every circle and square case run here, so the
+deviation has no effect on any result.

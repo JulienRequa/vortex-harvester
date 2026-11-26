@@ -31,11 +31,74 @@ def circle(X, Y):
     return X**2 + Y**2 < 0.25
 
 
-# Registry: name -> shape function. Later steps add "square", "dsection",
-# "triangle", "crescent", ... here.
+def square(X, Y):
+    """Square of side 1 centred on the origin (flat face towards the flow at 0 deg)."""
+    return (np.abs(X) < 0.5) & (np.abs(Y) < 0.5)
+
+
+# Registry: name -> shape function. Later steps add "dsection", "triangle",
+# "crescent", ... here.
 SHAPES = {
     "circle": circle,
+    "square": square,
 }
+
+
+def inside(px, py, D, xc, yc, shape="circle", angle_deg=0.0):
+    """
+    Is the point (px, py) (lattice units, any real numbers, arrays allowed)
+    inside the body? Used for the mask (at nodes) and for locating the wall
+    between nodes (link_fractions).
+    """
+    if shape not in SHAPES:
+        raise ValueError(f"Unknown shape '{shape}'. Known: {sorted(SHAPES)}")
+    dx = (np.asarray(px, dtype=np.float64) - xc) / D
+    dy = (np.asarray(py, dtype=np.float64) - yc) / D
+    # Rotating the body by +angle is the same as rotating every point by
+    # -angle and then asking the un-rotated shape function.
+    a = np.deg2rad(angle_deg)
+    Xb = np.cos(a) * dx + np.sin(a) * dy
+    Yb = -np.sin(a) * dx + np.cos(a) * dy
+    return SHAPES[shape](Xb, Yb)
+
+
+def link_fractions(solid, D, xc, yc, shape="circle", angle_deg=0.0, n_bisect=20):
+    """
+    For interpolated bounce-back: where exactly is the wall along each
+    fluid->solid link?
+
+    For every fluid node x and direction i such that the neighbour x - c_i is
+    solid, find q in (0, 1] with the wall at x - q*c_i. We know the point at
+    q = 0 (node x) is outside the body and the point at q = 1 (the solid
+    node) is inside, so we halve the interval n_bisect times
+    (20 halvings -> error below one millionth of a cell).
+
+    Returns q as a float32 array (9, ny, nx), -1 where there is no such link.
+    Also returns the number of links found.
+    """
+    from lbm import CX, CY     # same lattice directions as the solver
+    ny, nx = solid.shape
+    q = -np.ones((9, ny, nx), dtype=np.float32)
+    n_links = 0
+    Y, X = np.nonzero(~solid)  # all fluid nodes
+    for i in range(1, 9):
+        xs, ys = X - CX[i], Y - CY[i]
+        ok = (xs >= 0) & (xs < nx) & (ys >= 0) & (ys < ny)
+        xf, yf = X[ok], Y[ok]
+        hit = solid[ys[ok], xs[ok]]
+        xf, yf = xf[hit], yf[hit]
+        if len(xf) == 0:
+            continue
+        lo = np.zeros(len(xf))      # outside (fluid side)
+        hi = np.ones(len(xf))       # inside (solid side)
+        for _ in range(n_bisect):
+            mid = 0.5 * (lo + hi)
+            ins = inside(xf - mid * CX[i], yf - mid * CY[i], D, xc, yc, shape, angle_deg)
+            hi = np.where(ins, mid, hi)
+            lo = np.where(ins, lo, mid)
+        q[i, yf, xf] = 0.5 * (lo + hi)
+        n_links += len(xf)
+    return q, n_links
 
 
 def make_mask(nx, ny, D, xc, yc, shape="circle", angle_deg=0.0):
@@ -50,22 +113,6 @@ def make_mask(nx, ny, D, xc, yc, shape="circle", angle_deg=0.0):
 
     Returns a boolean array solid[y, x].
     """
-    if shape not in SHAPES:
-        raise ValueError(f"Unknown shape '{shape}'. Known: {sorted(SHAPES)}")
-
     # Lattice node positions (node (i, j) sits at x = i, y = j)
-    x = np.arange(nx, dtype=np.float64)
-    y = np.arange(ny, dtype=np.float64)
-    Xg, Yg = np.meshgrid(x, y)  # both have shape (ny, nx)
-
-    # Coordinates relative to the body centre, in units of D
-    dx = (Xg - xc) / D
-    dy = (Yg - yc) / D
-
-    # Rotating the body by +angle is the same as rotating every grid point
-    # by -angle and then asking the un-rotated shape function.
-    a = np.deg2rad(angle_deg)
-    Xb = np.cos(a) * dx + np.sin(a) * dy
-    Yb = -np.sin(a) * dx + np.cos(a) * dy
-
-    return SHAPES[shape](Xb, Yb)
+    Xg, Yg = np.meshgrid(np.arange(nx, dtype=np.float64), np.arange(ny, dtype=np.float64))
+    return inside(Xg, Yg, D, xc, yc, shape, angle_deg)

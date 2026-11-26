@@ -24,7 +24,7 @@ import time
 import numpy as np
 
 import lbm
-from shapes import make_mask
+from shapes import make_mask, link_fractions
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -48,7 +48,10 @@ def build_config(args):
         n_steps=int(round(args.tstar * steps_per_tstar)),
         checkpoint_every=args.checkpoint_every,
         topbottom=args.topbottom,
-        sponge=dict(edges=[] if args.sponge == "none" else args.sponge.split(","),
+        bounceback=args.bounceback,
+        # open top/bottom always come with absorbing layers there (v0.1.1 plan)
+        sponge=dict(edges=([] if args.sponge == "none" else args.sponge.split(","))
+                    + (["top", "bottom"] if args.topbottom == "open" else []),
                     width_D=args.sponge_width, max=args.sponge_max),
         perturb=dict(box_x_D=[1.0, 3.0], box_y_D=[0.0, 1.0], uy_over_U=0.1),
     )
@@ -113,7 +116,10 @@ def main():
     ap.add_argument("--ly", type=float, default=20.0, help="domain height / D")
     ap.add_argument("--xc", type=float, default=10.0, help="body centre from inlet / D")
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
-    ap.add_argument("--topbottom", choices=["freeslip", "periodic"], default="freeslip")
+    ap.add_argument("--topbottom", choices=["open", "freeslip", "periodic"], default="open",
+                    help="v0.1 used freeslip; v0.1.1+ default is open (far field + absorbing layers)")
+    ap.add_argument("--bounceback", choices=["interp", "halfway"], default="interp",
+                    help="v0.1 used halfway (staircase); v0.1.1+ default is interp (Bouzidi)")
     ap.add_argument("--sponge", default="inlet,outlet",
                     help="comma list of edges with an absorbing layer: inlet,outlet,top,bottom (or none)")
     ap.add_argument("--sponge-width", type=float, default=3.0, help="sponge thickness / D")
@@ -132,6 +138,22 @@ def main():
     solid = make_mask(cfg["nx"], cfg["ny"], cfg["D"], cfg["xc"], cfg["yc"],
                       cfg["shape"], cfg["angle_deg"])
     cfg["solid_nodes"] = int(solid.sum())
+    if cfg["bounceback"] == "interp":
+        qlink, n_links = link_fractions(solid, cfg["D"], cfg["xc"], cfg["yc"],
+                                        cfg["shape"], cfg["angle_deg"])
+        # links with q < 1/2 whose second fluid node (x + c_i) is missing fall
+        # back to plain bounce-back inside the kernel; count them for the record
+        n_fallback = 0
+        for i in range(1, 9):
+            yy, xx = np.nonzero((qlink[i] >= 0) & (qlink[i] < 0.5))
+            x2, y2 = xx + lbm.CX[i], yy + lbm.CY[i]
+            bad = (x2 < 0) | (x2 >= cfg["nx"]) | (y2 < 0) | (y2 >= cfg["ny"])
+            bad[~bad] = solid[y2[~bad], x2[~bad]]
+            n_fallback += int(bad.sum())
+        cfg["boundary_links"] = int(n_links)
+        cfg["interp_fallback_links"] = n_fallback
+    else:
+        qlink = np.zeros((1, 1, 1), dtype=np.float32)   # unused
     # Diameter of a circle with the same area as the staircase mask
     cfg["D_effective_area"] = float(2 * np.sqrt(solid.sum() / np.pi))
     with open(os.path.join(run_dir, "config.json"), "w") as fh:
@@ -170,7 +192,8 @@ def main():
 
     f2 = f.copy()
     sponge = sponge_field(cfg)
-    periodic_y = cfg["topbottom"] == "periodic"
+    tb_mode = {"freeslip": 0, "periodic": 1, "open": 2}[cfg["topbottom"]]
+    interp = cfg["bounceback"] == "interp"
     omega = 1.0 / cfg["tau"]
     U = cfg["U"]
     ny = cfg["ny"]
@@ -182,7 +205,7 @@ def main():
 
     # Compile the kernel once before timing (first call triggers Numba).
     t_c = time.time()
-    lbm.step(f, f2, solid, omega, U, fxr, fyr, periodic_y, sponge)
+    lbm.step(f, f2, solid, qlink, interp, omega, U, 0.0, fxr, fyr, tb_mode, sponge)
     say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
         "the warm-up step is not counted in the results")
 
@@ -190,7 +213,7 @@ def main():
     t0 = time.time()
     n_start = n_done
     while n_done < n_steps:
-        lbm.step(f, f2, solid, omega, U, fxr, fyr, periodic_y, sponge)
+        lbm.step(f, f2, solid, qlink, interp, omega, U, 0.0, fxr, fyr, tb_mode, sponge)
         f, f2 = f2, f                        # swap buffers: output becomes input
         fx[n_done] = fxr.sum()
         fy[n_done] = fyr.sum()

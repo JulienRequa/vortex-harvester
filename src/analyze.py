@@ -67,6 +67,7 @@ def window_metrics(t, cd, cl):
     cl_amp = 0.5 * (cl[imax].mean() - cl[imin].mean())
     st_peaks = 1.0 / np.mean(np.diff(t[imax])) if len(imax) > 2 else np.nan
     return dict(St=float(st), St_peak_spacing=float(st_peaks), Cd_mean=float(cd.mean()),
+                Cl_mean=float(cl.mean()),
                 Cl_amp=float(cl_amp), Cl_rms=float(cl.std()),
                 Cd_amp=float(0.5 * (cd.max() - cd.min()))), freq, spec, imax, imin
 
@@ -100,7 +101,8 @@ def analyse(name):
 
     # ---- grading ----
     re_key = int(round(cfg["Re"]))
-    tg = TARGETS.get(re_key)
+    # targets exist only for the circular cylinder
+    tg = TARGETS.get(re_key) if cfg.get("shape", "circle") == "circle" else None
     grades = {}
     if tg:
         grades = dict(St=grade(m["St"], tg["St"]), Cd=grade(m["Cd_mean"], tg["Cd"]),
@@ -112,9 +114,13 @@ def analyse(name):
     else:
         overall = "NO TARGET"
 
-    res = dict(name=name, Re=cfg["Re"], D=cfg["D"], grid=[cfg["nx"], cfg["ny"]],
+    res = dict(name=name, shape=cfg.get("shape", "circle"), angle_deg=cfg.get("angle_deg", 0.0),
+               bounceback=cfg.get("bounceback", "halfway"),
+               topbottom=cfg.get("topbottom", "freeslip"),
+               Re=cfg["Re"], D=cfg["D"], grid=[cfg["nx"], cfg["ny"]],
                tau=cfg["tau"], mach=cfg["mach"], blockage=cfg["blockage"],
-               D_effective_area=cfg["D_effective_area"],
+               D_effective_area=cfg.get("D_effective_area"),
+               interp_fallback_links=cfg.get("interp_fallback_links"),
                window_tstar=[float(tw[0]), float(tw[-1])], n_periods=float(n_periods),
                **m,
                saturation=dict(Cl_amp_change=float(d_cl), Cd_mean_change=float(d_cd),

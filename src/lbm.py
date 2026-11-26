@@ -21,8 +21,10 @@ reference density = 1. The speed of sound is c_s = 1/sqrt(3) ~ 0.577.
 Physical meaning comes only through dimensionless numbers (Re, St, Cd, Cl).
 
 BOUNDARIES (see VALIDATION_PLAN.md section 4 for the reasons)
-  body       : halfway bounce-back (no-slip). A population that would enter
-               the solid is sent back where it came from, reversed.
+  body       : bounce-back (no-slip). A population that would enter the
+               solid is sent back where it came from, reversed. v0.1: halfway
+               (staircase); v0.1.1: interpolated to the true wall position
+               (Bouzidi et al. 2001).
   left       : Zou-He velocity inlet, u = (U, 0), with an absorbing layer
                behind it (Amendment 2: without it the inlet went unstable
                at tau = 0.524, run re200_D20).
@@ -31,8 +33,9 @@ BOUNDARIES (see VALIDATION_PLAN.md section 4 for the reasons)
                step()). Without the sponge, vortices leaving the domain made
                pressure pulses that echoed around the channel and ruined the
                forces (DEVLOG 2026-11-25, run re100_D20_v1).
-  top/bottom : free-slip (mirror reflection: vertical velocity flips sign,
-               horizontal velocity is kept, so there is no wall friction).
+  top/bottom : v0.1: free-slip (mirror reflection: vertical velocity flips
+               sign, horizontal kept, no wall friction). v0.1.1: open far
+               field (incoming populations = free stream) + absorbing layers.
                Periodic is available as an option.
 
 IMPLEMENTATION NOTE ("pull" scheme)
@@ -91,24 +94,37 @@ def equilibrium(rho, ux, uy):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows, periodic_y, sponge):
+def step(f_in, f_out, solid, qlink, interp, omega, ux_inf, uy_inf,
+         fx_rows, fy_rows, tb_mode, sponge):
     """
     Advance the flow by ONE time step (stream + collide), in place into f_out.
 
     f_in    : (9, ny, nx) post-collision populations from the previous step
     f_out   : (9, ny, nx) output array (post-collision populations, this step)
     solid   : (ny, nx) bool mask of the body
+    qlink   : (9, ny, nx) float32. For a fluid node x whose neighbour x - c_i
+              is solid, qlink[i, y, x] = q = where the true wall sits along
+              that link, as a fraction of the link length measured from x
+              (0 < q <= 1). Ignored when interp is False.
+    interp  : True  = interpolated bounce-back (Bouzidi et al. 2001, v0.1.1):
+                      the wall is where the shape really is;
+              False = halfway bounce-back (v0.1): the wall is always half a
+                      cell from the fluid node (staircase).
     omega   : 1 / tau, the relaxation rate
-    u_in    : inlet velocity (lattice units)
+    ux_inf, uy_inf : free-stream velocity (lattice units). It is imposed at the
+              inlet, at open top/bottom edges, and is the target of the sponge.
+              uy_inf = 0 for a fixed body; in the moving frame of v0.2 it
+              will be -(body velocity).
     fx_rows, fy_rows : (ny,) scratch arrays; row y receives the force on the
                        body from that row. Summed afterwards -> total force.
-    periodic_y : False = free-slip top/bottom walls; True = periodic
-                 (what leaves through the top re-enters at the bottom)
+    tb_mode : top/bottom boundaries. 0 = free-slip walls, 1 = periodic,
+              2 = open (far field): populations coming in from outside are
+              set to the free-stream equilibrium.
     sponge  : (ny, nx) array, 0 almost everywhere. Where > 0 (an absorbing
               "sponge" layer near the domain edges) populations are pulled a
               fraction sponge[y, x] of the way towards the free-stream
-              equilibrium (rho = 1, u = (u_in, 0)) every step. This soaks up
-              pressure (sound) waves so they cannot bounce around the domain.
+              equilibrium every step. This soaks up pressure (sound) waves so
+              they cannot bounce around the domain.
 
     The rows (y) are processed in parallel on all CPU cores (prange).
     """
@@ -117,11 +133,12 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows, periodic_y, sponge):
 
     for y in prange(ny):
         fl = np.empty(9)       # the 9 populations arriving at this node
-        # free-stream equilibrium (target of the sponge layer)
+        # free-stream equilibrium (rho = 1, u = u_inf)
         feq_inf = np.empty(9)
+        usq_inf = ux_inf * ux_inf + uy_inf * uy_inf
         for i in range(9):
-            cu = CX[i] * u_in
-            feq_inf[i] = W[i] * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u_in * u_in)
+            cu = CX[i] * ux_inf + CY[i] * uy_inf
+            feq_inf[i] = W[i] * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * usq_inf)
         fx_acc = 0.0           # force on the body collected along this row
         fy_acc = 0.0
 
@@ -135,14 +152,20 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows, periodic_y, sponge):
                 ys = np.int64(y) - CY[i]
                 j = np.int64(i)            # which population we read there
 
-                # Top / bottom, periodic: wrap around.
-                if periodic_y:
-                    ys = ys % ny
-                # Top / bottom, free-slip: the population came off the wall
-                # as a mirror image of one that hit it from the node beside us.
-                elif ys < 0 or ys >= ny:
-                    j = MIRROR_Y[i]
-                    ys = np.int64(y)
+                if ys < 0 or ys >= ny:
+                    if tb_mode == 1:
+                        # periodic: wrap around
+                        ys = ys % ny
+                    elif tb_mode == 2:
+                        # open far field: what comes in from outside is
+                        # undisturbed free stream
+                        fl[i] = feq_inf[i]
+                        continue
+                    else:
+                        # free-slip wall: the population came off the wall as
+                        # a mirror image of one that hit it from beside us
+                        j = MIRROR_Y[i]
+                        ys = np.int64(y)
 
                 # Right edge: outflow. No node beyond it, so reuse this column
                 # (zero-gradient: "the flow keeps doing what it was doing").
@@ -155,30 +178,52 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows, periodic_y, sponge):
                     continue
 
                 if solid[ys, xs]:
-                    # BOUNCE-BACK: the population that left this node towards
-                    # the body (direction OPP[i]) hit the wall halfway and
-                    # came straight back as direction i.
+                    # BOUNCE-BACK: population o = OPP[i] left this node
+                    # towards the body, hit the wall and comes back as i.
                     o = OPP[i]
-                    v = f_in[o, y, x]
+                    fo = f_in[o, y, x]
+                    if interp:
+                        # Bouzidi linear interpolation. The wall is a fraction
+                        # q of the way along the link. If q < 1/2 the wall is
+                        # close: the bounced population "overshoots" our node,
+                        # so we interpolate between this node and the next
+                        # fluid node further away (x + c_i). If q >= 1/2 the
+                        # wall is far: interpolate between what bounced and
+                        # what is already here moving away from the wall.
+                        q = qlink[i, y, x]
+                        if q < 0.5:
+                            xf = np.int64(x) + CX[i]
+                            yf = np.int64(y) + CY[i]
+                            if 0 <= xf < nx and 0 <= yf < ny and not solid[yf, xf]:
+                                v = 2.0 * q * fo + (1.0 - 2.0 * q) * f_in[o, yf, xf]
+                            else:
+                                v = fo   # no second fluid node: plain bounce-back
+                        else:
+                            v = fo / (2.0 * q) + (2.0 * q - 1.0) / (2.0 * q) * f_in[i, y, x]
+                    else:
+                        v = fo           # halfway bounce-back (v0.1)
                     fl[i] = v
-                    # MOMENTUM EXCHANGE: it arrived with momentum c_o * v and
-                    # left with -c_o * v, so the body received 2 * c_o * v.
-                    fx_acc += 2.0 * CX[o] * v
-                    fy_acc += 2.0 * CY[o] * v
+                    # MOMENTUM EXCHANGE: momentum c_o*fo went towards the wall,
+                    # momentum c_i*v = -c_o*v came back, so the body received
+                    # c_o*(fo + v). (Halfway case: v = fo -> 2*c_o*fo.)
+                    fx_acc += CX[o] * (fo + v)
+                    fy_acc += CY[o] * (fo + v)
                 else:
                     fl[i] = f_in[j, ys, xs]
 
             # ---------------- 2. INLET (Zou-He) ---------------------------
             # At x = 0 the three populations moving right (1, 5, 8) are
             # unknown. Zou-He chooses them so that the node has exactly the
-            # prescribed velocity (u_in, 0), using the known populations and
-            # the rule that the non-equilibrium parts bounce back.
+            # prescribed velocity (ux_inf, uy_inf), using the known
+            # populations and the rule that non-equilibrium parts bounce back.
             if x == 0:
                 rho_b = (fl[0] + fl[2] + fl[4]
-                         + 2.0 * (fl[3] + fl[6] + fl[7])) / (1.0 - u_in)
-                fl[1] = fl[3] + (2.0 / 3.0) * rho_b * u_in
-                fl[5] = fl[7] - 0.5 * (fl[2] - fl[4]) + (1.0 / 6.0) * rho_b * u_in
-                fl[8] = fl[6] + 0.5 * (fl[2] - fl[4]) + (1.0 / 6.0) * rho_b * u_in
+                         + 2.0 * (fl[3] + fl[6] + fl[7])) / (1.0 - ux_inf)
+                fl[1] = fl[3] + (2.0 / 3.0) * rho_b * ux_inf
+                fl[5] = (fl[7] - 0.5 * (fl[2] - fl[4]) + (1.0 / 6.0) * rho_b * ux_inf
+                         + 0.5 * rho_b * uy_inf)
+                fl[8] = (fl[6] + 0.5 * (fl[2] - fl[4]) + (1.0 / 6.0) * rho_b * ux_inf
+                         - 0.5 * rho_b * uy_inf)
 
             # ---------------- 3. MACROSCOPIC QUANTITIES -------------------
             rho = 0.0

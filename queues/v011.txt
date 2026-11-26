@@ -1,0 +1,21 @@
+# v0.1.1 validation (VALIDATION_PLAN.md, v0.1.1 section). Defaults: interp + open.
+# A. final configuration, circle
+v011_re100_D20   --re 100 --D 20
+v011_re200_D20   --re 200 --D 20
+v011_re100_D40   --re 100 --D 40
+v011_re200_D40   --re 200 --D 40
+# B. attribution: interpolated bounce-back + v0.1 free-slip walls
+v011fs_re100_D20 --re 100 --D 20 --topbottom freeslip
+v011fs_re200_D20 --re 200 --D 20 --topbottom freeslip
+v011fs_re100_D40 --re 100 --D 40 --topbottom freeslip
+v011fs_re200_D40 --re 200 --D 40 --topbottom freeslip
+# C. square angle check, Re 200
+v011_sq0_re200_D20   --re 200 --D 20 --shape square --angle 0
+v011_sq2_re200_D20   --re 200 --D 20 --shape square --angle 2
+v011_sq5_re200_D20   --re 200 --D 20 --shape square --angle 5
+v011stair_sq0_re200_D20 --re 200 --D 20 --shape square --angle 0 --bounceback halfway
+v011stair_sq2_re200_D20 --re 200 --D 20 --shape square --angle 2 --bounceback halfway
+v011stair_sq5_re200_D20 --re 200 --D 20 --shape square --angle 5 --bounceback halfway
+v011_sq0_re200_D40   --re 200 --D 40 --shape square --angle 0
+v011_sq2_re200_D40   --re 200 --D 40 --shape square --angle 2
+v011_sq5_re200_D40   --re 200 --D 40 --shape square --angle 5
