@@ -573,3 +573,16 @@ D = 20/30/40) stays recorded as written.
 
 If any part fails, D = 40 stays the power grid. D = 20 stays screening-only
 either way. Even if all pass, D = 30 is adopted only after the owner confirms.
+
+### Re 200 D60 addition — result (recorded 2026-11-26 15:45)
+gs_v012_re200_D60: St 0.2019, Cd 1.408, Cl 0.7222. Lift D20/30/40/60 =
+0.6746 / 0.7231 / 0.7223 / 0.7222.
+- Convergence rule: |Cl(D40) − Cl(D60)|/Cl(D60) = 0.01% < 2% → **lift
+  CONVERGED at D = 40 at Re 200.**
+- Richardson (D = 30, 40, 60): p = 8.5, outside 0.5–4 → unreliable; error
+  bar = range = 0.13% (lift), power first estimate 0.25%.
+- The earlier Re 200 verdict (FLAGGED, 6.7%, from D = 20/30/40) stays
+  recorded above; it was driven by the D = 20 value.
+- D30 adoption test part b: |Cl(D30) − Cl(D60)|/Cl(D60) = 0.13% < 2% → b PASSES.
+  (Part c waits for the square runs; no adoption without the owner.)
+Output: figures/gridstudy_v012_with_re200_D60.json/png (original report unchanged).

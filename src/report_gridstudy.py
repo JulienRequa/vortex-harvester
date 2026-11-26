@@ -57,10 +57,10 @@ def richardson(Ds, fs):
     return out
 
 
-def main(method):
+def main(method, addition=False):
     pre = {"v011": "v011_", "v012": "v012_"}[method]
     rep = dict(method=method)
-    for re, grids in [(100, (20, 30, 40, 60)), (200, (20, 30, 40))]:
+    for re, grids in [(100, (20, 30, 40, 60)), (200, (20, 30, 40, 60) if addition else (20, 30, 40))]:
         vals = {}
         for D in grids:
             name = f"{pre}re{re}_D{D}" if D in (20, 40) else f"gs_{method}_re{re}_D{D}"
@@ -79,7 +79,7 @@ def main(method):
                 else:
                     rr["error_bar_rel"] = rr["GCI_fine"]
                 block[f"richardson_{q}"] = rr
-        if re == 100 and 40 in vals and 60 in vals:
+        if 40 in vals and 60 in vals:
             d = abs(vals[40]["Cl"] - vals[60]["Cl"]) / vals[60]["Cl"]
             block["Cl_D40_vs_D60"] = d
             if d < CONV_TOL:
@@ -88,13 +88,16 @@ def main(method):
                 ok = [D for D in (20, 30) if abs(vals[D]["Cl"] - vals[60]["Cl"]) / vals[60]["Cl"] < CONV_TOL]
                 block["lift_converged_grid"] = min(ok) if ok else "none below D = 60"
             block["verdict_D40"] = "CONVERGED" if d < CONV_TOL else "NOT CONVERGED"
-        if re == 200 and "richardson_Cl" in block:
+        if re == 200 and 60 not in vals and "richardson_Cl" in block:
             e = block["richardson_Cl"]["error_bar_rel"]
             block["verdict_D40"] = "CONVERGED (Richardson estimate)" if e < CONV_TOL else "FLAGGED"
+        if 30 in vals and 60 in vals:
+            block["Cl_D30_vs_D60"] = abs(vals[30]["Cl"] - vals[60]["Cl"]) / vals[60]["Cl"]
         if "richardson_Cl" in block:
             block["power_error_bar_rel_first_estimate"] = 2 * block["richardson_Cl"]["error_bar_rel"]
         rep[f"Re{re}"] = block
-    json.dump(rep, open(os.path.join(FIG, f"gridstudy_{method}.json"), "w"), indent=2)
+    tag = f"gridstudy_{method}" + ("_with_re200_D60" if addition else "")
+    json.dump(rep, open(os.path.join(FIG, f"{tag}.json"), "w"), indent=2)
     print(json.dumps(rep, indent=2))
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 4))
@@ -116,8 +119,10 @@ def main(method):
         ax[k].legend(fontsize=8)
     fig.suptitle(f"Lift grid study ({method})")
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, f"gridstudy_{method}.png"), dpi=130)
+    fig.savefig(os.path.join(FIG, f"{tag}.png"), dpi=130)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    # --addition: include the Re 200 D = 60 run (owner decision, D30 adoption test);
+    # writes gridstudy_<method>_with_re200_D60.* and leaves the original report untouched
+    main(sys.argv[1], addition="--addition" in sys.argv)

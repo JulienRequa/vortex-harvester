@@ -564,3 +564,5 @@ finishes (square and D30 confirmation runs wait for it).
 Owner decision: run circle Re 200 D60 now in the free slot; add square D30 0°
 to the square queue; pre-register the D30 adoption test (VALIDATION_PLAN.md).
 Part (a) was already seen (0.31%) and is disclosed as such.
+
+## 2026-11-26 15:38 — gs_v012_re200_D60 done (156 min, shared). Re 200 lift converged at D40 (0.01% from D60); D30 test part b passes (0.13%). Recorded in VALIDATION_PLAN; to be reported with the square follow-up per owner.
