@@ -160,8 +160,10 @@ Measured speed (whole run, including logging/checkpoints):
 - fine (D = 40, 1.28M nodes): ≈ 120–130 MLUPS → **≈ 5.1 s per t***
   (slower per node: the 180 MB of populations no longer fit in CPU cache).
 
-Fine-grid cost is ×4 nodes × ×2 time steps (diffusive... here acoustic scaling:
-same U, so steps per t* double with D) ≈ ×8 work, ×12 wall time measured.
+Why the fine grid costs ~12× more: 4× as many nodes, and 2× as many time
+steps per t* (U is fixed in lattice units, so a cell twice as small takes
+twice as many steps to cross). That makes 8× more work, plus the cache
+slow-down, giving ~12× measured.
 
 **Spring-mounted run (rough estimate, to be checked in Step 2 of the plan).**
 At air-like mass ratio m* ~ 100–500 the body responds slowly. In a
