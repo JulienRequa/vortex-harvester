@@ -190,3 +190,83 @@ provided D = 20 is stable at Re up to 250. As it stands it is not (τ = 0.519
 at Re 250 is even lower than the case that blew up). These numbers are
 order-of-magnitude only, mainly because the growth time at high m* is a guess
 until the first spring run.
+
+## 2026-11-25 — Amendment 2 approved; coarse-grid role decided; V02 proposal
+
+- Project owner approved Amendment 2 (inlet + outlet absorbing layers) and a
+  rerun of all four cases. Before running, I wrote Amendment 2 and the
+  "role of the coarse grid" decision into VALIDATION_PLAN.md and committed
+  them (commit e51603b). `run_fixed.py` default is now `--sponge inlet,outlet`.
+  The Amendment 1 runs keep their own config.json, which records
+  `edges: [outlet]`.
+- Project decision recorded: ONE combined paper (simulation + box-fan
+  experiment), draft by end of winter break. PAPER_NOTES.md reorganised
+  around it.
+- Wrote V02_PROPOSAL.md (spring-mounted cylinder): recommends a moving
+  reference frame. The Re = 100, m* = 10 benchmark bands are PROVISIONAL.
+  I could not read the full PDFs (no PDF text tool installed; nothing
+  installed). Verified only: onset U* ≈ 4.6 (Cheng, Lien & Dowell 2024,
+  arXiv:2406.04538, text); peak ≈ 0.6D at m* = 10 (abstract of Prasanth &
+  Mittal 2008 blockage paper); A/D = 0.47 for m = c = k = 0 (Shiels et al.
+  2001 abstract). The lock-in end (≈ 8 according to other papers' summaries)
+  is unverified.
+
+## 2026-11-25 — Step 5 (rerun): Amendment 2 validation runs
+
+Same settings as before, plus an inlet absorbing layer (x = 0–3D).
+
+**Old (Amendment 1) vs new (Amendment 2):**
+
+| run | St | mean Cd | Cl amp | verdict |
+|---|---|---|---|---|
+| re100_D20 (A1) | 0.1675 | 1.472 ✗ | 0.401 ✗ | **FAIL** (stays recorded) |
+| re100_D20_a2 | 0.1687 | 1.482 ✗ | 0.416 ✗ | **FAIL** (Cd 1.3% over 1.463) |
+| re100_D40 (A1) | 0.1692 | 1.422 | 0.375 | PASS |
+| re100_D40_a2 | 0.1707 | 1.435 | 0.398 ✗ (sec.) | **PASS** (primary); secondary Cl FAIL, 0.6% over 0.396 |
+| re200_D20 (A1) | — | — | — | FAIL (blew up) |
+| re200_D20_a2 | 0.1976 | 1.510 | 0.797 | **PASS** (stable, τ = 0.524) |
+| re200_D40 (A1) | 0.1989 | 1.450 | 0.765 | PASS |
+| re200_D40_a2 | 0.2008 | 1.445 | 0.760 | **PASS** |
+
+All `_a2` runs: saturation check passed (Cl amplitude halves agree within
+0.03%, Cd within 0.07%), ≥ 33 periods, St from FFT = St from peak spacing to
+4 digits. Times: coarse 2.3–2.5 min (190–200 MLUPS); fine 26 min (142–144
+MLUPS).
+
+**Grid checks (`_a2`):**
+- Re 100: St 1.21% (< 3%), Cd 3.23% (< 5%) → **PASS**
+- Re 200: St 1.60% (< 3%), Cd 4.46% (< 5%) → **PASS** (the Cd margin is
+  modest)
+- Coarse St within 3% of fine at both Re: **yes** (1.2% and 1.6%).
+
+**Coarse-vs-fine bias (known correction for coarse screening), (coarse − fine)/fine:**
+
+| Re | St | Cd | Cl amp |
+|---|---|---|---|
+| 100 | −1.2% | +3.2% | +4.3% |
+| 200 | −1.6% | +4.5% | +5.0% |
+
+So on the coarse grid, St reads slightly low, while Cd and Cl read 3–5% high.
+
+**Amendment 2 pre-registered upstream check:** centreline u/U at 3D upstream
+of the cylinder = 0.9480 (A1) vs 0.9500 (A2), difference 0.20% of U
+(limit 0.5%) → **PASS** (`figures/inlet_layer_check.json`, script
+`src/check_inlet_layer.py`).
+
+**Unexpected: Re 100 lift amplitude moved +6.1% from A1 to A2**
+(0.375 → 0.398). St (+0.9%) and Cd (+1.0%) barely moved, and at Re 200 all
+three moved < 1%. Investigation: the A1 run had ~10× more lift power at
+acoustic frequencies (8.5e-5 vs 8.1e-6 of total), and its lift peak heights
+wandered between 0.366 and 0.384. The A2 run's peaks are steady at
+0.3975–0.3999. This suggests the A1 lift was disturbed by pressure waves
+reflected off the (then non-absorbing) inlet, and A2 is the cleaner
+measurement. But the wandering (±2.5%) does not obviously account for the
+full 6% shift, so I have not proven this explanation. Practical consequence:
+**Cl amplitude should be treated as uncertain by several percent from
+boundary treatment**, while St and Cd are robust to ~1%. This matters for
+later: harvested power depends on lift, so the boundary set-up must be kept
+identical across all shapes, and some sensitivity check should be planned.
+
+The secondary Cl criterion (≤ 0.396) is now missed by 0.6% on the fine grid.
+Per the plan it does not change the run's PASS verdict. Recorded as a
+secondary FAIL and not re-graded.

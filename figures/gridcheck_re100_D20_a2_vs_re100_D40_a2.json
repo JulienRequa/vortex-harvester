@@ -1,0 +1,9 @@
+{
+  "coarse": "re100_D20_a2",
+  "fine": "re100_D40_a2",
+  "St_change": 0.012127409396880586,
+  "Cd_change": 0.032342456219162735,
+  "St_grade": "PASS",
+  "Cd_grade": "PASS",
+  "overall": "PASS"
+}

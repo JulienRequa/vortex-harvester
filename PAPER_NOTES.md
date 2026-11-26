@@ -1,39 +1,102 @@
-# Paper notes
+# Paper notes — ONE combined paper (simulation + box-fan experiment)
+
+**Project decision (2026-11-25):** this project produces a single paper that
+combines the simulations and the box-fan wind-tunnel experiment.
+**Target: full draft by the end of winter break.**
 
 Only paper-worthy findings go here, each with the run name and figure file it
 comes from. The full record (including failures and dead ends) is in DEVLOG.md.
+Sections below follow the planned paper outline. "TODO" marks what is
+still missing.
 
-## Paper A — shape ranking at low Re and air-like mass ratio
+---
 
-### Methods: solver validation (fixed circular cylinder), 2026-11-25
+## Working title
+TODO, e.g. "Which cylinder shape harvests most energy from gentle airflow?
+Low-Reynolds-number simulations and a box-fan experiment"
 
-Solver: 2D D2Q9 lattice Boltzmann, BGK collision, halfway bounce-back body,
-momentum-exchange forces; domain 40D × 20D (blockage 5%), free-slip top and
-bottom, Zou–He velocity inlet, zero-gradient outlet with a 3D absorbing
-layer; U = 0.08 lattice units (Ma = 0.14). Pre-registered criteria:
-`VALIDATION_PLAN.md`.
+## 1. Introduction — points to make
+- Small self-powered sensors in weak indoor airflows (vents, rooms) mean
+  small bodies at low wind speed, i.e. laminar Re ≈ 100–250.
+- Published shape rankings for flow-induced-vibration harvesters (square,
+  D-section best) mostly come from higher-Re, turbulent flow.
+- Low-Re studies use water-like mass ratios (m* ≈ 2–15). A 2025 study found
+  an optimal crescent at Re = 100, also at water-like m*. **In air, m* is in
+  the hundreds.** TODO: full citations.
+- Low-Re galloping may switch off (e.g. square below Re ≈ 159), so the ranking
+  could change. TODO: citation.
+- Research questions: (1) shape ranking in harvested power at air-like m*;
+  (2) accuracy of a cheap quasi-steady model vs full FSI; (3) does a box-fan
+  experiment agree?
 
-| Re | D (cells) | St | mean Cd | Cl amplitude | verdict | run / figures |
+## 2. Methods — simulation
+
+### 2.1 Solver
+2D D2Q9 lattice Boltzmann, BGK collision, halfway bounce-back on a solid
+mask, momentum-exchange forces. Domain 40D × 20D (blockage 5%), free-slip
+top/bottom, Zou–He velocity inlet and zero-gradient outlet, each with a 3D
+absorbing layer that relaxes towards free-stream equilibrium. U = 0.08
+lattice units (Ma = 0.14). Pre-registered validation criteria and both
+amendments: `VALIDATION_PLAN.md`.
+
+### 2.2 Solver validation — fixed circular cylinder (final: Amendment 2 runs)
+
+| Re | D (cells) | St | mean Cd | Cl amplitude | verdict | run |
 |---|---|---|---|---|---|---|
-| 100 | 40 | 0.169 (ref. 0.164) | 1.42 (ref. 1.33) | 0.375 (ref. 0.33) | PASS | re100_D40 |
-| 100 | 20 | 0.168 | 1.47 | 0.40 | FAIL (Cd 0.6% over band) | re100_D20 |
-| 200 | 40 | 0.199 (2D ref. 0.19–0.20) | 1.45 (ref. 1.3–1.4) | 0.765 | PASS | re200_D40 |
+| 100 | 40 | 0.171 (ref. 0.164) | 1.435 (ref. 1.33) | 0.398 (ref. 0.33) | PASS (Cl secondary just over band) | re100_D40_a2 |
+| 200 | 40 | 0.201 (2D ref. 0.19–0.20) | 1.445 (ref. 1.3–1.4) | 0.760 | PASS | re200_D40_a2 |
 
-Grid convergence at Re 100 (D 20 → 40): St 1.0%, Cd 3.6% → PASS.
-Figures: `figures/validation_summary.png`, `figures/re100_D40_*.png`,
-`figures/re200_D40_*.png`.
+Grid convergence D = 20 → 40: Re 100: St 1.2%, Cd 3.2%; Re 200: St 1.6%,
+Cd 4.5% → both PASS (limits 3% / 5%).
+Figure: `figures/validation_summary_a2.png`; per-run figures
+`figures/re{100,200}_D40_a2_{forces,spectrum,vorticity}.png`.
 
-Points worth stating in the paper:
+Reporting rule (decided before the reruns): **all final numbers come from
+D = 40.** D = 20 is for screening only. Its known bias relative to D = 40 is
+St −1.2/−1.6%, Cd +3.2/+4.5%, Cl +4.3/+5.0% (Re 100/200).
+
+Points worth stating:
 - All fine-grid values lie above the unconfined references. This is the
-  expected direction for 5% blockage, and also for 2D at Re 200 (no 3D
-  wake instability).
-- An absorbing outlet layer was **necessary**. Without it, pressure waves
-  from vortices leaving the domain excited the channel's transverse acoustic
-  modes and swamped the lift signal (run re100_D20_v1,
-  `figures/re100_D20_v1_forces.png`). This is a methods note worth one
-  sentence, and a caution for other weakly compressible LBM studies of
-  confined bluff bodies.
+  expected direction for 5% blockage, and for 2D at Re 200 (no 3D wake).
+- **Absorbing layers were necessary** (methods sentence plus a caution for
+  weakly compressible LBM studies of confined bluff bodies). Without the
+  outlet layer, pressure waves excited transverse acoustic modes of the
+  channel and swamped the lift (`figures/re100_D20_v1_forces.png`). Without
+  the inlet layer, the coarse Re 200 run went unstable at the inlet.
+- Lift amplitude is sensitive to the boundary treatment at the ~6% level at
+  Re 100 (A1 → A2). St and Cd are sensitive at ~1%. This goes in limitations,
+  and supports using identical boundaries for every shape.
 
-Open issue (not yet resolved): with the pre-registered inlet, D = 20 at
-Re = 200 (τ = 0.524) is numerically unstable, so Re 200 grid convergence is
-not yet shown.
+### 2.3 Spring-mounted body (FSI)
+TODO (V02). Proposed method: moving reference frame (`V02_PROPOSAL.md`).
+Validation vs low-m* VIV benchmark at Re = 100.
+
+### 2.4 Quasi-steady model
+TODO. Built from fixed-body runs at small angles (shape functions support
+rotation already).
+
+## 3. Methods — box-fan experiment
+TODO. 3D-printed shapes, spring mount, speed measurement, displacement /
+power measurement, flow quality (turbulence of a box fan is a known concern).
+
+## 4. Results
+- 4.1 Shape ranking in harvested power vs flow speed: TODO
+- 4.2 Quasi-steady model vs full FSI, per shape: TODO
+- 4.3 Experiment vs simulation: TODO
+
+## 5. Discussion / limitations (collected as we go)
+- 2D simulations: real flow is 3D above Re ≈ 190. Expect 2D to overpredict
+  St, Cd and Cl at Re 200–250.
+- 5% blockage between free-slip walls raises force coefficients slightly
+  compared with open air.
+- Lift amplitude carries a boundary-treatment uncertainty of several % (see 2.2).
+- Weakly compressible LBM (Ma = 0.14) needs absorbing layers. Residual
+  acoustic content is < 0.02% of lift power in final runs.
+
+## Figure list (planned)
+1. Validation summary — `figures/validation_summary_a2.png` ✔
+2. Example vorticity field — `figures/re100_D40_a2_vorticity.png` ✔
+3. Shape geometries — TODO
+4. Amplitude/power vs flow speed, all shapes — TODO
+5. Quasi-steady vs FSI — TODO
+6. Experiment set-up photo + experiment vs simulation — TODO
