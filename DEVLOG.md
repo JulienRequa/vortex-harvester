@@ -421,3 +421,37 @@ convergence is NOT IMPROVED). No v0.2 work started. v0.1.1 NOT tagged
   step). y, v, a are saved and checkpointed.
 - Smoke test (not graded; `_test_spring`, D 20, U* = 5, 60 t*): amplitude
   grows 0.01 → 0.47D and drag rises. Behaves as expected.
+
+## 2026-11-26 — Step 2 (owner's list): square angle check — FAIL
+
+Square of side D, Re 200, v0.1.1 method (interp + open, BGK). Mean Cl over the
+analysis window (t* 150–350):
+
+| run | 0° | 2° | 5° | slope ratio s₂/s₁ | S1 | S2 | S3 | verdict |
+|---|---|---|---|---|---|---|---|---|
+| interp D40 (graded) | +0.007 | +0.157 | +0.199 | 0.19 | ✓ | ✓ | ✗ | **FAIL** |
+| interp D20 | −0.005 | +0.015 | +0.126 | 3.78 | ✓ | ✓ | ✗ | FAIL |
+| staircase D20 (comparison) | +0.000 | +0.088 | +0.106 | 0.14 | ✓ | ✓ | ✗ | FAIL |
+
+Figure `figures/v011_square_Cl_vs_angle.png`, numbers `figures/v011_report.json`.
+
+Stability of the mean lift (50 t* blocks, t* 50–350):
+- D40 2° and 5°: constant to ±0.001 → real, well-measured values.
+- D40 0°: wanders ±0.025 between blocks (the S1 pass at 0.007 is within this
+  wander).
+- D20 5°: wanders 0.11–0.145 (slow modulation) → not steady.
+- D20 2° (interp): constant 0.015 but 10× below D40. Staircase D20 2°: 0.083–0.092 (drifting).
+
+What this means:
+1. The pre-registered smoothness test fails on every grid and method. On the
+   fine grid, lift rises steeply between 0° and 2° and then flattens. The
+   test assumed roughly linear lift up to 5°; that assumption looks wrong
+   for a square at Re 200 (near the galloping threshold Re ≈ 159), not
+   necessarily the solver. **Hypothesis, untested:** a genuinely nonlinear
+   (steep, then saturating) mean-lift curve near 0°.
+2. Small-angle mean lift on a sharp-cornered body is **extremely grid
+   sensitive**: 2° lift differs 10× between D20 and D40. The quasi-steady
+   model must not use D20 for lift slopes.
+3. For the QS model this suggests finer angle steps near 0° (e.g. 0, 0.5, 1,
+   1.5, 2, 3, 5°), the converged grid, and longer averaging at 0°.
+No criterion changed; verdict stays FAIL.
