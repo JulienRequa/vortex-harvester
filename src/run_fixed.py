@@ -133,8 +133,8 @@ def main():
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
     ap.add_argument("--topbottom", choices=["open", "freeslip", "periodic"], default="open",
                     help="v0.1 used freeslip; v0.1.1+ default is open (far field + absorbing layers)")
-    ap.add_argument("--collision", choices=["bgk", "trt"], default="bgk",
-                    help="bgk = v0.1/v0.1.1; trt = two-relaxation-time, LAMBDA = 3/16 (v0.1.2)")
+    ap.add_argument("--collision", choices=["bgk", "trt"], default="trt",
+                    help="trt (default since v0.1.2): two-relaxation-time, LAMBDA = 3/16; bgk = v0.1/v0.1.1")
     ap.add_argument("--bounceback", choices=["interp", "halfway"], default="interp",
                     help="v0.1 used halfway (staircase); v0.1.1+ default is interp (Bouzidi)")
     ap.add_argument("--sponge", default="inlet,outlet",

@@ -408,3 +408,21 @@ error. This estimate is to be checked directly with v0.2 runs on two grids.
 - **Coarse grid (D = 20):** screening of lock-in range and frequencies only.
 - **Converged grid** (the one this study selects): all power and lift-based
   results.
+
+### v0.1.2 verdict (recorded 2026-11-26): **PASS → TRT adopted**
+
+| | St | mean Cd | Cl amp | verdict |
+|---|---|---|---|---|
+| Re 100, D 20 | 0.1713 | 1.419 | 0.346 | PASS |
+| Re 100, D 40 | 0.1718 | 1.418 | 0.356 | PASS |
+| Re 200, D 20 | 0.2020 | 1.410 | 0.675 | PASS |
+| Re 200, D 40 | 0.2017 | 1.412 | 0.722 | PASS |
+
+Coarse-vs-fine gaps (new vs v0.1.1 set A): Re 100: St 0.30 (0.51), Cd 0.10
+(0.11), **Cl 2.80 (3.74)**; Re 200: St 0.17 (0.42), Cd 0.10 (1.37), **Cl 6.61
+(7.03)** %. Both lift gaps shrank and no St/Cd gap got worse, so PASS.
+The Re 200 lift improvement is small (7.0 → 6.6%); lift at Re 200 is
+still clearly grid-dependent, which the lift grid study addresses.
+Method from here on: **interpolated bounce-back + open top/bottom + TRT
+(Λ = 3/16)** = v0.1.2. Per the stopping rule, no further method changes
+before v0.2.

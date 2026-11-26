@@ -1,0 +1,4 @@
+# Lift grid study with the winning method v0.1.2 (TRT is the default now)
+gs_v012_re100_D30   --re 100 --D 30
+gs_v012_re200_D30   --re 200 --D 30
+gs_v012_re100_D60   --re 100 --D 60

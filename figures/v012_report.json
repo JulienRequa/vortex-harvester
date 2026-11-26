@@ -1,0 +1,92 @@
+{
+  "Re100": {
+    "runs": {
+      "v012_re100_D20": {
+        "St": 0.17130810958928402,
+        "Cd": 1.419022699244163,
+        "Cl": 0.34566624172317817,
+        "grades": {
+          "St": "PASS",
+          "Cd": "PASS",
+          "Cl_amp": "PASS"
+        },
+        "overall": "PASS",
+        "converged": true
+      },
+      "v012_re100_D40": {
+        "St": 0.17182196174402378,
+        "Cd": 1.4175452916521578,
+        "Cl": 0.3556266129682215,
+        "grades": {
+          "St": "PASS",
+          "Cd": "PASS",
+          "Cl_amp": "PASS"
+        },
+        "overall": "PASS",
+        "converged": true
+      }
+    },
+    "new_gaps": {
+      "St": 0.002990608124386814,
+      "Cd": 0.0010422295504105418,
+      "Cl": 0.028007946767283676
+    },
+    "old_gaps": {
+      "St": 0.00507223314520887,
+      "Cd": 0.0011248894285657088,
+      "Cl": 0.03736158618824598
+    },
+    "Cl_shrinks": true,
+    "St_Cd_not_worse": {
+      "St": true,
+      "Cd": true
+    },
+    "grid_check": "PASS"
+  },
+  "Re200": {
+    "runs": {
+      "v012_re200_D20": {
+        "St": 0.2020060945917387,
+        "Cd": 1.4102520049932403,
+        "Cl": 0.6745601421397781,
+        "grades": {
+          "St": "PASS",
+          "Cd": "PASS",
+          "Cl_amp": "REPORT ONLY"
+        },
+        "overall": "PASS",
+        "converged": true
+      },
+      "v012_re200_D40": {
+        "St": 0.20165860910141806,
+        "Cd": 1.4117201293033266,
+        "Cl": 0.7222993801515788,
+        "grades": {
+          "St": "PASS",
+          "Cd": "PASS",
+          "Cl_amp": "REPORT ONLY"
+        },
+        "overall": "PASS",
+        "converged": true
+      }
+    },
+    "new_gaps": {
+      "St": 0.0017231373947734431,
+      "Cd": 0.0010399542229455622,
+      "Cl": 0.06609342237256569
+    },
+    "old_gaps": {
+      "St": 0.004215023606391796,
+      "Cd": 0.013740754780454828,
+      "Cl": 0.0702628484445269
+    },
+    "Cl_shrinks": true,
+    "St_Cd_not_worse": {
+      "St": true,
+      "Cd": true
+    },
+    "grid_check": "PASS"
+  },
+  "all_targets_pass": true,
+  "verdict": "PASS"
+}
