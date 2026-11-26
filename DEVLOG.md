@@ -452,8 +452,8 @@ What this means:
 2. Small-angle mean lift on a sharp-cornered body is **extremely grid
    sensitive**: 2° lift differs 10× between D20 and D40. The quasi-steady
    model must not use D20 for lift slopes.
-3. For the QS model this suggests finer angle steps near 0° (e.g. 0, 0.5, 1,
-   1.5, 2, 3, 5°), the converged grid, and longer averaging at 0°.
+3. Possible implication for the QS model (NOT adopted; owner decides):
+   finer angle steps near 0°, the converged grid, longer averaging at 0°.
 No criterion changed; verdict stays FAIL.
 
 ## 2026-11-26 — Step 3 result: v0.1.2 TRT → PASS, adopted
@@ -483,3 +483,42 @@ TRT is now the default (`--collision trt`). Last method change before v0.2.
 
 Grid study launched (D30 at Re 100 and 200; D60 at Re 100), method v0.1.2,
 reusing `v012_*_D20/D40` as pre-registered.
+
+## 2026-11-26 — Square check follow-up: literature comparison at 0°; job-start bug
+
+**Literature check (tested: direct comparison).** Sohankar, Norberg &
+Davidson (1998), IJNMF 26, 39–56 (full text read with pypdf), square at 0°,
+Re 200, finite-volume, blockage 2.5%: St 0.165, Cd 1.415, rms lift 0.229
+(their Table III). Ours (v0.1.1, open boundaries, square at 0°, Re 200):
+
+| run | St | Cd | rms Cl |
+|---|---|---|---|
+| Sohankar 1998 (2.5% blockage) | 0.165 | 1.415 | 0.229 |
+| interp D40 | 0.153 (−7%) | 1.565 (+11%) | 0.513 (2.2×) |
+| interp D20 | 0.148 | 1.687 | 0.657 |
+| staircase D20 | 0.160 | 1.590 | 0.498 |
+
+This is a large disagreement, especially in lift. Sohankar et al. themselves
+report strong grid sensitivity of square-cylinder lift (rms lift changed 64%
+with near-wall cell size at Re 200) and cite a study where rms lift changed 3×
+between grids. So the literature range is wide, but a factor of 2 at our
+finest grid is a red flag for **sharp-cornered bodies** in our solver.
+
+Untested candidate causes:
+(a) at 0° the square's front and back faces lie exactly on grid nodes, so
+   the wall fractions are q ≈ 0. Linear Bouzidi interpolation is least
+   accurate there (a fluid node sitting on the wall);
+(b) under-resolved corner separation at D ≤ 40;
+(c) BGK τ-dependence (v0.1.1 runs; TRT not yet tried on the square);
+(d) blockage difference (they 2.5% walls, we open). This would push us the
+   other way for Cd, so it is unlikely to explain it.
+Galloping literature: Joly, Etienne & Pelletier (2012), JFS 28, 232–243
+(abstract only): a quasi-steady model predicts the onset of galloping at low
+Re. The Re ≈ 159 threshold was not confirmed from text. Note that our check
+was at **Re 200** (above that threshold), not Re 100.
+
+**Job bug (mine):** the v0.2 sweep was set to start when the log showed
+"done gs_v012_re200_D30", but my pattern had one space and the log has two.
+It waited idle from 10:25 to 10:30 and was then started by hand. Owner limit
+now: max 2 background jobs (v0.2 sweep first priority, then grid study).
+Currently running: grid study D60 + v0.2 coarse sweep.
