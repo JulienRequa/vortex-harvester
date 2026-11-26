@@ -67,6 +67,20 @@ Points worth stating:
   Re 100 (A1 → A2). St and Cd are sensitive at ~1%. This goes in limitations,
   and supports using identical boundaries for every shape.
 
+### 2.2b v0.1.1 upgrade (interpolated bounce-back, open top/bottom), 2026-11-26 — candidate final method, NOT yet adopted (owner decision pending)
+
+| Re | D | St | mean Cd | Cl amplitude | verdict | run |
+|---|---|---|---|---|---|---|
+| 100 | 40 | 0.172 (ref. 0.164) | 1.417 (ref. 1.33) | 0.354 (ref. 0.33) | PASS (all, incl. secondary) | v011_re100_D40 |
+| 200 | 40 | 0.202 (2D ref. 0.19–0.20) | 1.403 (ref. 1.3–1.4) | 0.714 | PASS | v011_re200_D40 |
+
+Grid check D 20 → 40: St 0.5 / 0.4%, Cd 0.1 / 1.4%, Cl 3.7 / 7.0% (Re 100 / 200).
+Interpolation cut the St and Cd grid dependence by 2–20×, but not the
+lift-amplitude dependence. The pre-registered "convergence improved"
+criterion was therefore not met (4 of 6 gaps smaller, 5 needed). Paper
+point: the coarse grid is fine for St/Cd screening, while lift (and hence
+power) needs the fine grid. Figure: `figures/v011_convergence.png`.
+
 ### 2.3 Spring-mounted body (FSI)
 TODO (V02). Proposed method: moving reference frame (`V02_PROPOSAL.md`).
 Validation vs low-m* VIV benchmark at Re = 100.

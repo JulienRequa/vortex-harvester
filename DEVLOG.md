@@ -327,3 +327,58 @@ that formula extrapolates with weight 1/(2q) and can be unstable, so the
 code uses plain bounce-back for such links instead. The configs record that
 there are **0** such links for every circle and square case run here, so the
 deviation has no effect on any result.
+
+## 2026-11-26 — Step 3 results: v0.1.1 circle validation (squares still running)
+
+Queue `queues/v011.txt` started 2026-11-25 21:59. All circle runs finished
+cleanly. From about 00:23 the machine was mostly suspended (sleep; runs
+advanced in short bursts at ~9 MLUPS average instead of ~200). Nothing broke:
+the runs simply resume. The square-angle runs (set C) are still in progress
+at the time of writing.
+
+**Old vs new (circle; St / mean Cd / Cl amplitude; verdict):**
+
+| case | v0.1 (A2: staircase, free-slip) | v0.1.1 set B (interp, free-slip) | v0.1.1 set A (interp, open) = final |
+|---|---|---|---|
+| Re 100, D 20 | 0.1687 / 1.482 / 0.416 **FAIL** (Cd) | 0.1705 / 1.412 / 0.367 PASS | 0.1709 / 1.415 / 0.341 PASS |
+| Re 100, D 40 | 0.1707 / 1.435 / 0.398 PASS (Cl sec. FAIL) | 0.1715 / 1.414 / 0.384 PASS | 0.1718 / 1.417 / 0.354 PASS |
+| Re 200, D 20 | 0.1976 / 1.510 / 0.797 PASS | 0.2016 / 1.390 / 0.675 PASS | 0.2010 / 1.384 / 0.663 PASS |
+| Re 200, D 40 | 0.2008 / 1.445 / 0.760 PASS | 0.2022 / 1.408 / 0.719 PASS | 0.2019 / 1.403 / 0.714 PASS |
+
+All v0.1.1 runs: every primary target and the Re 100 secondary Cl check
+PASS. All saturated (rule 5.2), 0 interpolation fallback links.
+v0.1 results, including the FAILs, stay on record unchanged.
+
+**Grid checks (|coarse − fine|/fine, St / Cd / Cl):**
+
+| | v0.1 (A2) | set B | set A (final) |
+|---|---|---|---|
+| Re 100 | 1.21 / 3.23 / 4.32% | 0.54 / 0.15 / 4.40% | 0.51 / 0.11 / 3.74% |
+| Re 200 | 1.60 / 4.46 / 4.96% | 0.30 / 1.32 / 6.18% | 0.42 / 1.37 / 7.03% |
+
+All grid checks PASS (St < 3%, Cd < 5%).
+
+**Pre-registered convergence criterion (set B vs v0.1): 4 of 6 gaps smaller;
+≥ 5 required → NOT IMPROVED.** St and Cd gaps shrank strongly (Cd by 4–20×),
+but the lift-amplitude gaps did not: Re 100 4.32 → 4.40%, Re 200
+4.96 → 6.18%. Figure: `figures/v011_convergence.png`; numbers:
+`figures/v011_report.json`.
+
+Observations (not used for grading):
+- The sign of the coarse-grid lift bias flipped. With the staircase, coarse
+  Cl read 4–5% HIGH. With interpolation it reads 4–7% LOW. So interpolation
+  removed one error (the staircase), and that exposed a different
+  resolution error of the opposite sign that the staircase had partly
+  cancelled. Likely candidates (untested): resolution of the thin shear
+  layers that roll up into vortices, or the BGK collision at low τ (Re 200
+  coarse has τ = 0.524). That is a hypothesis, not a finding.
+- The drag reduction came from the interpolation (fine Re 100 Cd
+  1.435 → 1.414 with walls unchanged). Opening the top/bottom barely changed
+  Cd (1.414 → 1.417) but lowered Cl by 8% at Re 100 (0.384 → 0.354) and 0.7%
+  at Re 200. This again shows that lift is the boundary-sensitive quantity.
+- Fine-grid values moved towards the unconfined references (Re 100: Cd 1.417
+  vs 1.33, Cl 0.354 vs 0.33).
+
+**Stop rule triggered** (owner's instruction: stop before v0.2 if
+convergence is NOT IMPROVED). No v0.2 work started. v0.1.1 NOT tagged
+(needs owner OK in any case).

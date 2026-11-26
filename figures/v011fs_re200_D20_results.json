@@ -1,0 +1,56 @@
+{
+  "name": "v011fs_re200_D20",
+  "shape": "circle",
+  "angle_deg": 0.0,
+  "bounceback": "interp",
+  "topbottom": "freeslip",
+  "Re": 200.0,
+  "D": 20,
+  "grid": [
+    800,
+    400
+  ],
+  "tau": 0.524,
+  "mach": 0.13856406460551018,
+  "blockage": 0.05,
+  "D_effective_area": 19.931149940667517,
+  "interp_fallback_links": 0,
+  "window_tstar": [
+    150.004,
+    350.0
+  ],
+  "n_periods": 40.31751696158102,
+  "St": 0.2015916166402379,
+  "St_peak_spacing": 0.2016295806104723,
+  "Cd_mean": 1.3896624699690527,
+  "Cl_mean": -0.0012042495210913295,
+  "Cl_amp": 0.6745280010443273,
+  "Cl_rms": 0.4750878284703205,
+  "Cd_amp": 0.05387866809350905,
+  "saturation": {
+    "Cl_amp_change": 0.00010253574491640419,
+    "Cd_mean_change": 0.0003520730828561125,
+    "converged": true
+  },
+  "targets": {
+    "St": [
+      0.18,
+      0.205
+    ],
+    "Cd": [
+      1.17,
+      1.54
+    ],
+    "Cl_amp": null
+  },
+  "grades": {
+    "St": "PASS",
+    "Cd": "PASS",
+    "Cl_amp": "REPORT ONLY"
+  },
+  "overall": "PASS",
+  "runtime_min": 3.074418584505717,
+  "mlups": 151.79021783778802,
+  "steps": 87500,
+  "nodes": 320000
+}
