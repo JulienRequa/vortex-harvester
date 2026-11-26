@@ -1,5 +1,10 @@
 """
-Run a FIXED (non-moving) body in uniform flow and record the forces on it.
+Run a body in uniform flow and record the forces on it: either FIXED, or
+SPRING-MOUNTED and free to move transversely (v0.2, give --Ustar).
+
+Spring mode uses the moving reference frame (V02_VALIDATION_PLAN.md): the grid
+travels with the body, so the body never moves on the grid. Instead the
+oncoming stream is (U, -v) and the fluid feels a fictitious force -a.
 
 Example:
     python src/run_fixed.py --re 100 --D 20 --name re100_D20
@@ -25,6 +30,7 @@ import numpy as np
 
 import lbm
 from shapes import make_mask, link_fractions
+import structure
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -47,6 +53,10 @@ def build_config(args):
         tstar_end=args.tstar, steps_per_tstar=steps_per_tstar,
         n_steps=int(round(args.tstar * steps_per_tstar)),
         checkpoint_every=args.checkpoint_every,
+        spring=None if args.Ustar is None else dict(
+            Ustar=args.Ustar, mstar=args.mstar, zeta=args.zeta,
+            mstar_definition="m* = 2m/(rho D^2), Menon & Mittal 2021 Eq. 2.3",
+            frame="moving reference frame, transverse only"),
         topbottom=args.topbottom,
         bounceback=args.bounceback,
         collision=args.collision,
@@ -97,10 +107,14 @@ def sponge_field(cfg):
     return sp["max"] * depth**2
 
 
-def save_checkpoint(path, f, n_done, fx, fy, wall):
-    """Write atomically (temp file + rename) so a crash never leaves a broken checkpoint."""
+def save_checkpoint(path, f, n_done, fx, fy, wall, body=None):
+    """Write atomically (temp file + rename) so a crash never leaves a broken checkpoint.
+    body = (ys, vs, as_) history arrays of the spring-mounted body, if any."""
     tmp = path + ".tmp.npz"
-    np.savez(tmp, f=f, n_done=n_done, fx=fx[:n_done], fy=fy[:n_done], wall=wall)
+    extra = {}
+    if body is not None:
+        extra = dict(ys=body[0][:n_done], vs=body[1][:n_done], as_=body[2][:n_done])
+    np.savez(tmp, f=f, n_done=n_done, fx=fx[:n_done], fy=fy[:n_done], wall=wall, **extra)
     os.replace(tmp, path)
 
 
@@ -128,6 +142,10 @@ def main():
     ap.add_argument("--sponge-width", type=float, default=3.0, help="sponge thickness / D")
     ap.add_argument("--sponge-max", type=float, default=0.1, help="max sponge strength per step")
     ap.add_argument("--checkpoint-every", type=int, default=10000, help="steps")
+    ap.add_argument("--Ustar", type=float, default=None,
+                    help="spring-mounted (v0.2): reduced velocity U/(f_n D); omit for a fixed body")
+    ap.add_argument("--mstar", type=float, default=10.0, help="mass ratio m* = 2m/(rho D^2) (Menon & Mittal 2021)")
+    ap.add_argument("--zeta", type=float, default=0.0, help="damping ratio c/(2 sqrt(k m))")
     args = ap.parse_args()
 
     run_dir = os.path.join(REPO, "runs", args.name)
@@ -165,6 +183,14 @@ def main():
     n_steps = cfg["n_steps"]
     fx = np.zeros(n_steps)
     fy = np.zeros(n_steps)
+    spring = cfg["spring"]
+    ys, vs, as_ = np.zeros(n_steps), np.zeros(n_steps), np.zeros(n_steps)
+    body = (ys, vs, as_) if spring else None
+    ybody = vbody = abody = 0.0           # body starts at rest at y = 0
+    if spring:
+        m_s, k_s, c_s = structure.parameters(spring["mstar"], spring["Ustar"], spring["zeta"],
+                                             cfg["D"], cfg["U"])
+        spring.update(m_lattice=m_s, k_lattice=k_s, c_lattice=c_s)
     ckpt = os.path.join(run_dir, "checkpoint.npz")
     log_path = os.path.join(run_dir, "progress.log")
 
@@ -175,6 +201,9 @@ def main():
         n_done = min(int(d["n_done"]), n_steps)
         fx[:n_done] = d["fx"][:n_done]
         fy[:n_done] = d["fy"][:n_done]
+        if spring and n_done > 0:
+            ys[:n_done], vs[:n_done], as_[:n_done] = d["ys"][:n_done], d["vs"][:n_done], d["as_"][:n_done]
+            ybody, vbody, abody = ys[n_done - 1], vs[n_done - 1], as_[n_done - 1]
         wall_before = float(d["wall"])
         msg = f"RESUMED from checkpoint at step {n_done}"
     else:
@@ -216,7 +245,7 @@ def main():
 
     # Compile the kernel once before timing (first call triggers Numba).
     t_c = time.time()
-    lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, 0.0, fxr, fyr, tb_mode, sponge)
+    lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, -vbody, -abody, fxr, fyr, tb_mode, sponge)
     say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
         "the warm-up step is not counted in the results")
 
@@ -224,10 +253,18 @@ def main():
     t0 = time.time()
     n_start = n_done
     while n_done < n_steps:
-        lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, 0.0, fxr, fyr, tb_mode, sponge)
+        # In the body's frame the stream arrives at (U, -v) and every fluid
+        # node feels the fictitious force -a (both 0 for a fixed body).
+        lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, -vbody, -abody,
+                 fxr, fyr, tb_mode, sponge)
         f, f2 = f2, f                        # swap buffers: output becomes input
         fx[n_done] = fxr.sum()
         fy[n_done] = fyr.sum()
+        if spring:
+            # move the body one step under this step's lift force
+            ybody, vbody, abody = structure.newmark_step(ybody, vbody, abody, fy[n_done],
+                                                         m_s, c_s, k_s)
+            ys[n_done], vs[n_done], as_[n_done] = ybody, vbody, abody
         n_done += 1
 
         if n_done % log_every == 0 or n_done == n_steps:
@@ -241,23 +278,25 @@ def main():
             ma_max = np.sqrt(ux**2 + uy**2)[fluid].max() * np.sqrt(3)
             if not np.isfinite(mass):
                 say("NaN detected: simulation blew up. Stopping.")
-                save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + elapsed)
+                save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + elapsed, body)
                 raise SystemExit(1)
             say(f"step {n_done}/{n_steps}  t*={n_done / cfg['steps_per_tstar']:.1f}  "
                 f"Cd={fx[n_done - 1] / norm:.4f}  Cl={fy[n_done - 1] / norm:+.4f}  "
                 f"maxMa={ma_max:.3f}  mass/mass0-1={mass / mass0 - 1:+.2e}  "
+                + (f"y/D={ybody / cfg['D']:+.4f}  " if spring else "") +
                 f"{mlups:.1f} MLUPS  ETA {eta / 60:.1f} min")
 
         if n_done % cfg["checkpoint_every"] == 0:
-            save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + time.time() - t0)
+            save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + time.time() - t0, body)
 
     wall = wall_before + (time.time() - t0)
-    save_checkpoint(ckpt, f, n_done, fx, fy, wall)
+    save_checkpoint(ckpt, f, n_done, fx, fy, wall, body)
 
     # ---- final outputs ----
     t_star = np.arange(1, n_steps + 1) / cfg["steps_per_tstar"]
     np.savez(os.path.join(run_dir, "timeseries.npz"),
-             t_star=t_star, Cd=fx / norm, Cl=fy / norm)
+             t_star=t_star, Cd=fx / norm, Cl=fy / norm,
+             **(dict(y_D=ys / cfg["D"], v_U=vs / U, a=as_) if spring else {}))
     rho, ux, uy = lbm.macroscopic(f)
     ux[solid] = 0.0
     uy[solid] = 0.0

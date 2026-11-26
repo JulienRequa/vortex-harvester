@@ -99,7 +99,7 @@ def equilibrium(rho, ux, uy):
 
 @njit(parallel=True, fastmath=True, cache=True)
 def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
-         fx_rows, fy_rows, tb_mode, sponge):
+         gy, fx_rows, fy_rows, tb_mode, sponge):
     """
     Advance the flow by ONE time step (stream + collide), in place into f_out.
 
@@ -122,6 +122,10 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
               inlet, at open top/bottom edges, and is the target of the sponge.
               uy_inf = 0 for a fixed body; in the moving frame of v0.2 it
               will be -(body velocity).
+    gy      : uniform body force per unit mass in y (lattice units). 0 for a
+              fixed body. In the moving frame of v0.2, gy = -(body
+              acceleration): the "fictitious" force you feel in an
+              accelerating car. Added with the Guo forcing scheme.
     fx_rows, fy_rows : (ny,) scratch arrays; row y receives the force on the
                        body from that row. Summed afterwards -> total force.
     tb_mode : top/bottom boundaries. 0 = free-slip walls, 1 = periodic,
@@ -141,6 +145,7 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
     for y in prange(ny):
         fl = np.empty(9)       # the 9 populations arriving at this node
         feq = np.empty(9)      # their local equilibrium
+        src = np.zeros(9)      # forcing source term (stays 0 when gy == 0)
         # free-stream equilibrium (rho = 1, u = u_inf)
         feq_inf = np.empty(9)
         usq_inf = ux_inf * ux_inf + uy_inf * uy_inf
@@ -239,6 +244,15 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
                 rho += fl[i]
             ux = (fl[1] + fl[5] + fl[8] - fl[3] - fl[6] - fl[7]) / rho
             uy = (fl[2] + fl[5] + fl[6] - fl[4] - fl[7] - fl[8]) / rho
+            if gy != 0.0:
+                # Guo forcing: the velocity is taken half-way through the
+                # force's action (+F/2), and a source term adds the force's
+                # momentum to the populations.
+                Fy = rho * gy
+                uy += 0.5 * gy
+                for i in range(9):
+                    cu = CX[i] * ux + CY[i] * uy
+                    src[i] = W[i] * (3.0 * (CY[i] - uy) * Fy + 9.0 * cu * CY[i] * Fy)
             usq = ux * ux + uy * uy
 
             # ---------------- 4. COLLISION (TRT; BGK if omega_m == omega) --
@@ -259,6 +273,10 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
                 e_sym = 0.5 * (feq[i] + feq[o])
                 e_asym = 0.5 * (feq[i] - feq[o])
                 fpost = fl[i] - omega * (f_sym - e_sym) - omega_m * (f_asym - e_asym)
+                if gy != 0.0:
+                    # forcing term, split like the collision (TRT-consistent)
+                    fpost += ((1.0 - 0.5 * omega) * 0.5 * (src[i] + src[o])
+                              + (1.0 - 0.5 * omega_m) * 0.5 * (src[i] - src[o]))
                 # ---------------- 5. SPONGE (only near edges) -------------
                 sg = sponge[y, x]
                 if sg > 0.0:

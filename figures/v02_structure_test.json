@@ -1,0 +1,27 @@
+{
+  "Ustar_3.0": {
+    "period_steps": 750.0000000000001,
+    "amplitude_error": 2.220446049250313e-15,
+    "period_error": 5.848593159551996e-06,
+    "period_error_theory": 5.848654459904804e-06,
+    "log_decrement": 0.3145500733586682,
+    "log_decrement_exact": 0.31455270228880017,
+    "amplitude_pass": true,
+    "period_pass": true,
+    "damping_pass": true,
+    "verdict": "PASS"
+  },
+  "Ustar_9.0": {
+    "period_steps": 2250.0,
+    "amplitude_error": 4.440892098500626e-15,
+    "period_error": 6.498497355789112e-07,
+    "period_error_theory": 6.498504955449785e-07,
+    "log_decrement": 0.31455234540175786,
+    "log_decrement_exact": 0.31455270228880017,
+    "amplitude_pass": true,
+    "period_pass": true,
+    "damping_pass": true,
+    "verdict": "PASS"
+  },
+  "overall": "PASS"
+}

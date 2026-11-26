@@ -401,3 +401,23 @@ convergence is NOT IMPROVED). No v0.2 work started. v0.1.1 NOT tagged
   {bgk,trt}` (default stays bgk until TRT is judged).
 - Tests: BGK path reproduces `v011_re100_D20` (20 t*) to 5e-13; TRT at
   Re 200, D 20 (τ⁻ = 8.31) is stable over 60 t*.
+
+## 2026-11-26 — v0.2 plan and code (no v0.2 validation run yet)
+
+- `V02_VALIDATION_PLAN.md` committed before any v0.2 run. Amendment 1 (also
+  before any run): the integrator test tolerance (1e-4 vs exact over 10
+  periods) was impossible, because the scheme's known period error alone is
+  ~4e-4. It was replaced with amplitude conservation 1e-6, period error =
+  theory ±10% and < 1e-3, and log decrement ±1%.
+- `src/structure.py`: Newmark average acceleration; m, k, c from m*, U*, ζ
+  (m* = 2m/ρD², Menon & Mittal Eq. 2.3).
+  `src/test_structure.py` → **PASS** (amplitude error 4e-15; period error
+  5.85e-6 vs theory 5.85e-6; log decrement within 1e-5 of exact).
+  `figures/v02_structure_test.json`.
+- `lbm.step`: new `gy` uniform body force (Guo forcing, TRT-consistent
+  split). With gy = 0 the results reproduce v0.1.1 to 6e-13.
+- `run_fixed.py`: `--Ustar/--mstar/--zeta` switches to the moving-frame
+  spring mode (free stream (U, −v), fictitious force −a, Newmark update each
+  step). y, v, a are saved and checkpointed.
+- Smoke test (not graded; `_test_spring`, D 20, U* = 5, 60 t*): amplitude
+  grows 0.01 → 0.47D and drag rises. Behaves as expected.
