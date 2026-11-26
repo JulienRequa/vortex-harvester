@@ -505,3 +505,44 @@ Square method PASS = A passes at both Re AND B passes. If not: STOP after
 reporting, give the owner options (e.g. a finer grid for sharp-cornered
 shapes). The quasi-steady plan (angles, steps) is NOT changed either way
 without the owner's OK.
+
+## Lift grid study — verdict (recorded 2026-11-26 13:00, rules applied as written)
+
+Method v0.1.2. Cl amplitude (St, mean Cd):
+
+| Re | D = 20 | D = 30 | D = 40 | D = 60 |
+|---|---|---|---|---|
+| 100 | 0.3457 (0.1713, 1.419) | 0.3554 (0.1716, 1.420) | 0.3556 (0.1718, 1.418) | 0.3565 (0.1720, 1.418) |
+| 200 | 0.6746 (0.2020, 1.410) | 0.7231 (0.2014, 1.422) | 0.7223 (0.2017, 1.412) | — |
+
+- **Re 100 convergence rule:** |Cl(D40) − Cl(D60)|/Cl(D60) = 0.24% < 2% →
+  **lift CONVERGED at D = 40.**
+- **Re 100 Richardson (D = 30, 40, 60, the three finest, as written):** the
+  values rise monotonically but the change grows as the grid gets finer
+  (+0.07% then +0.24%), so no order p exists → **unreliable**, no f∞
+  quoted. Error bar = range / finest = **0.31%** (lift); power first
+  estimate 2 × 0.31 = **0.62%**. (St: p = 1.04, reliable, GCI 0.28%; Cd:
+  p = 17.4, unreliable, range 0.18%.)
+- **Re 200 Richardson (D = 20, 30, 40, as written):** oscillatory →
+  **unreliable**. Error bar = range / finest = **6.7%** (lift); power
+  first estimate **13.4%**. 6.7% > 2% → D = 40 lift at Re 200 **FLAGGED**.
+  This error bar is set by the D = 20 value (see post-hoc note).
+- Note: at Re 100 the pre-registered "three finest" grids are 30/40/60, so
+  the Re 100 fallback error bar does not involve D = 20; at Re 200 it does.
+
+### Post hoc, NOT pre-registered (owner request; nothing adopted)
+Spread over D = 30, 40, 60 (Re 100) and D = 30, 40 (Re 200), relative to
+the finest grid:
+
+| | Cl | St | Cd |
+|---|---|---|---|
+| Re 100, D30–D40–D60 spread | 0.31% | 0.23% | 0.18% |
+| Re 100, D30 vs D60 | 0.31% | 0.23% | 0.18% |
+| Re 200, D30 vs D40 | 0.12% | 0.14% | 0.70% |
+
+Could D = 30 be the power grid? At Re 100 it would pass the same 2% test
+that D = 40 passed (0.31% from D = 60). At Re 200 it agrees with D = 40 to
+0.12% in lift, but there is no finer grid there, so that is agreement, not
+proven convergence. Caveats: this is shown for the circle only; sharp-
+cornered shapes (the square check) may need finer grids. Cost of D = 30 is
+about (30/40)³ ≈ 0.42× a D = 40 run. **D = 30 not adopted; owner decides.**

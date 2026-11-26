@@ -547,3 +547,15 @@ Code: `run_fixed.py --xshift` (default 0, no effect on running sweep);
 `analyze_spring.py` adds the Amendment 2 frequency rule, keeping the
 original amplitude rule in the output. Queue: queues/square_followup.txt
 (7 runs; D20 unshifted TRT control added, explained in VALIDATION_PLAN).
+
+## 2026-11-26 12:56 — gs_v012_re100_D60 finished (150 min, 84 MLUPS shared); grid study graded
+
+D60: St 0.1720, Cd 1.418, Cl 0.3565 (circle targets all PASS). Report:
+`python src/report_gridstudy.py v012` → figures/gridstudy_v012.json/png.
+Verdict written to VALIDATION_PLAN.md ("Lift grid study — verdict"):
+Re 100 lift CONVERGED at D40 (0.24% from D60); Richardson unreliable at both
+Re (Re 100: growing increments, no order p; Re 200: oscillatory); error bars
+lift 0.31% / 6.7%, power first estimates 0.62% / 13.4%; Re 200 FLAGGED.
+Post-hoc (labelled) D30 analysis also recorded; D30 not adopted.
+Grid-study slot is now free; per owner, nothing else starts until the sweep
+finishes (square and D30 confirmation runs wait for it).

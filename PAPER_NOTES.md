@@ -133,3 +133,12 @@ power measurement, flow quality (turbulence of a box fan is a known concern).
 4. Amplitude/power vs flow speed, all shapes — TODO
 5. Quasi-steady vs FSI — TODO
 6. Experiment set-up photo + experiment vs simulation — TODO
+
+### 2.2d Lift grid study (v0.1.2, circle), 2026-11-26
+Re 100: lift amplitude 0.3457 / 0.3554 / 0.3556 / 0.3565 at D = 20/30/40/60;
+D40 within 0.24% of D60 → converged at D40 (pre-registered 2% rule). Error
+bar (three finest grids, Richardson unreliable → range): lift 0.31%, power
+≈ 0.6%. Re 200: 0.6746 / 0.7231 / 0.7223 at D = 20/30/40, oscillatory;
+pre-registered error bar 6.7% (lift), ≈ 13% (power), driven by D = 20; flagged.
+Post hoc (not pre-registered): D30 is within 0.31% of D60 at Re 100 and
+0.12% of D40 at Re 200; whether D30 can be the power grid is undecided.
