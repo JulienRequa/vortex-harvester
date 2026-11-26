@@ -382,3 +382,22 @@ Observations (not used for grading):
 **Stop rule triggered** (owner's instruction: stop before v0.2 if
 convergence is NOT IMPROVED). No v0.2 work started. v0.1.1 NOT tagged
 (needs owner OK in any case).
+
+## 2026-11-26 — Owner decisions; caffeinate; v0.1.2 TRT code
+
+- Owner decisions: keep v0.1.1 (verdict NOT IMPROVED recorded in
+  VALIDATION_PLAN with the "cancelling errors" idea labelled untested); try
+  TRT as the last method change; then a lift grid study; v0.2 benchmark =
+  Menon & Mittal 2021.
+- Overnight slowdown: the Mac idled/slept, so runs crawled at ~9–50 MLUPS.
+  The project owner's separate exoplanet job was also running on the same
+  CPU (not touched). From now on every background run is launched under
+  macOS's built-in `caffeinate -i`. The remaining square runs were stopped
+  and relaunched that way; `v011_sq2_re200_D40` resumed from its checkpoint
+  at step 140 000 (nothing recomputed beyond the last 5 000 steps).
+- TRT code: `lbm.step` takes `omega_m` (1/τ⁻). Collision splits each pair
+  (i, opposite) into symmetric and antisymmetric parts. τ⁻ = ½ + Λ/(τ⁺ − ½),
+  Λ = 3/16. With omega_m = omega it is BGK. `run_fixed.py --collision
+  {bgk,trt}` (default stays bgk until TRT is judged).
+- Tests: BGK path reproduces `v011_re100_D20` (20 t*) to 5e-13; TRT at
+  Re 200, D 20 (τ⁻ = 8.31) is stable over 60 t*.

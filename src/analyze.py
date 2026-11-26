@@ -116,6 +116,7 @@ def analyse(name):
 
     res = dict(name=name, shape=cfg.get("shape", "circle"), angle_deg=cfg.get("angle_deg", 0.0),
                bounceback=cfg.get("bounceback", "halfway"),
+               collision=cfg.get("collision", "bgk"),
                topbottom=cfg.get("topbottom", "freeslip"),
                Re=cfg["Re"], D=cfg["D"], grid=[cfg["nx"], cfg["ny"]],
                tau=cfg["tau"], mach=cfg["mach"], blockage=cfg["blockage"],

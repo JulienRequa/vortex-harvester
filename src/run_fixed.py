@@ -49,6 +49,7 @@ def build_config(args):
         checkpoint_every=args.checkpoint_every,
         topbottom=args.topbottom,
         bounceback=args.bounceback,
+        collision=args.collision,
         # open top/bottom always come with absorbing layers there (v0.1.1 plan)
         sponge=dict(edges=([] if args.sponge == "none" else args.sponge.split(","))
                     + (["top", "bottom"] if args.topbottom == "open" else []),
@@ -118,6 +119,8 @@ def main():
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
     ap.add_argument("--topbottom", choices=["open", "freeslip", "periodic"], default="open",
                     help="v0.1 used freeslip; v0.1.1+ default is open (far field + absorbing layers)")
+    ap.add_argument("--collision", choices=["bgk", "trt"], default="bgk",
+                    help="bgk = v0.1/v0.1.1; trt = two-relaxation-time, LAMBDA = 3/16 (v0.1.2)")
     ap.add_argument("--bounceback", choices=["interp", "halfway"], default="interp",
                     help="v0.1 used halfway (staircase); v0.1.1+ default is interp (Bouzidi)")
     ap.add_argument("--sponge", default="inlet,outlet",
@@ -195,6 +198,14 @@ def main():
     tb_mode = {"freeslip": 0, "periodic": 1, "open": 2}[cfg["topbottom"]]
     interp = cfg["bounceback"] == "interp"
     omega = 1.0 / cfg["tau"]
+    if cfg["collision"] == "trt":
+        tau_m = 0.5 + lbm.TRT_LAMBDA / (cfg["tau"] - 0.5)
+    else:
+        tau_m = cfg["tau"]
+    omega_m = 1.0 / tau_m
+    cfg["tau_minus"] = tau_m
+    with open(os.path.join(run_dir, "config.json"), "w") as fh:
+        json.dump(cfg, fh, indent=2)
     U = cfg["U"]
     ny = cfg["ny"]
     fxr = np.zeros(ny)
@@ -205,7 +216,7 @@ def main():
 
     # Compile the kernel once before timing (first call triggers Numba).
     t_c = time.time()
-    lbm.step(f, f2, solid, qlink, interp, omega, U, 0.0, fxr, fyr, tb_mode, sponge)
+    lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, 0.0, fxr, fyr, tb_mode, sponge)
     say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
         "the warm-up step is not counted in the results")
 
@@ -213,7 +224,7 @@ def main():
     t0 = time.time()
     n_start = n_done
     while n_done < n_steps:
-        lbm.step(f, f2, solid, qlink, interp, omega, U, 0.0, fxr, fyr, tb_mode, sponge)
+        lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, 0.0, fxr, fyr, tb_mode, sponge)
         f, f2 = f2, f                        # swap buffers: output becomes input
         fx[n_done] = fxr.sum()
         fy[n_done] = fyr.sum()

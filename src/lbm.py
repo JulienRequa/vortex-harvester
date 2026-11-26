@@ -61,6 +61,10 @@ from numba import njit, prange
 #         /  |  \
 #        7   4   8
 # ---------------------------------------------------------------------------
+# TRT "magic" parameter (Ginzburg): LAMBDA = (tau+ - 1/2)(tau- - 1/2) = 3/16
+# makes the bounce-back wall position independent of the viscosity.
+TRT_LAMBDA = 3.0 / 16.0
+
 CX = np.array([0, 1, 0, -1, 0, 1, -1, -1, 1], dtype=np.int64)
 CY = np.array([0, 0, 1, 0, -1, 1, 1, -1, -1], dtype=np.int64)
 
@@ -94,7 +98,7 @@ def equilibrium(rho, ux, uy):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def step(f_in, f_out, solid, qlink, interp, omega, ux_inf, uy_inf,
+def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
          fx_rows, fy_rows, tb_mode, sponge):
     """
     Advance the flow by ONE time step (stream + collide), in place into f_out.
@@ -110,7 +114,10 @@ def step(f_in, f_out, solid, qlink, interp, omega, ux_inf, uy_inf,
                       the wall is where the shape really is;
               False = halfway bounce-back (v0.1): the wall is always half a
                       cell from the fluid node (staircase).
-    omega   : 1 / tau, the relaxation rate
+    omega   : 1 / tau+, relaxation rate of the symmetric part (sets viscosity)
+    omega_m : 1 / tau-, relaxation rate of the antisymmetric part.
+              omega_m = omega  -> BGK (v0.1, v0.1.1)
+              tau- = 1/2 + LAMBDA / (tau+ - 1/2), LAMBDA = 3/16 -> TRT (v0.1.2)
     ux_inf, uy_inf : free-stream velocity (lattice units). It is imposed at the
               inlet, at open top/bottom edges, and is the target of the sponge.
               uy_inf = 0 for a fixed body; in the moving frame of v0.2 it
@@ -133,6 +140,7 @@ def step(f_in, f_out, solid, qlink, interp, omega, ux_inf, uy_inf,
 
     for y in prange(ny):
         fl = np.empty(9)       # the 9 populations arriving at this node
+        feq = np.empty(9)      # their local equilibrium
         # free-stream equilibrium (rho = 1, u = u_inf)
         feq_inf = np.empty(9)
         usq_inf = ux_inf * ux_inf + uy_inf * uy_inf
@@ -233,12 +241,24 @@ def step(f_in, f_out, solid, qlink, interp, omega, ux_inf, uy_inf,
             uy = (fl[2] + fl[5] + fl[6] - fl[4] - fl[7] - fl[8]) / rho
             usq = ux * ux + uy * uy
 
-            # ---------------- 4. COLLISION (BGK) --------------------------
-            # Relax each population a fraction omega of the way to equilibrium.
+            # ---------------- 4. COLLISION (TRT; BGK if omega_m == omega) --
+            # Split each population pair (i, opposite of i) into a symmetric
+            # part (same in both directions: carries density and stress) and
+            # an antisymmetric part (opposite: carries momentum flux). Relax
+            # the symmetric part at rate omega (this sets the viscosity) and
+            # the antisymmetric part at rate omega_m. BGK uses one rate for
+            # both; TRT picks omega_m so that bounce-back walls sit at the
+            # same place whatever the viscosity.
             for i in range(9):
                 cu = CX[i] * ux + CY[i] * uy
-                feq = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * usq)
-                fpost = fl[i] + omega * (feq - fl[i])
+                feq[i] = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * usq)
+            for i in range(9):
+                o = OPP[i]
+                f_sym = 0.5 * (fl[i] + fl[o])
+                f_asym = 0.5 * (fl[i] - fl[o])
+                e_sym = 0.5 * (feq[i] + feq[o])
+                e_asym = 0.5 * (feq[i] - feq[o])
+                fpost = fl[i] - omega * (f_sym - e_sym) - omega_m * (f_asym - e_asym)
                 # ---------------- 5. SPONGE (only near edges) -------------
                 sg = sponge[y, x]
                 if sg > 0.0:

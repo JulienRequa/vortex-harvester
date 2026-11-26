@@ -1,0 +1,5 @@
+# v0.1.2 TRT attempt (VALIDATION_PLAN.md, v0.1.2 section). Interp + open + TRT.
+v012_re100_D20   --re 100 --D 20 --collision trt
+v012_re200_D20   --re 200 --D 20 --collision trt
+v012_re100_D40   --re 100 --D 40 --collision trt
+v012_re200_D40   --re 200 --D 40 --collision trt
