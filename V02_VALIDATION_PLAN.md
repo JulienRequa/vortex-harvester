@@ -125,4 +125,22 @@ ends.
 
 ## Amendments
 
-_(none)_
+### Amendment 1 — 2026-11-26, before ANY v0.2 run: integrator unit-test tolerance
+
+**Problem found while coding, before running anything.** The Section 5.1
+test ("exact solution to relative error < 1e-4 over 10 periods") cannot be
+met by any correct implementation. The Newmark average-acceleration scheme
+has a known period error of (ω·Δt)²/12. With Δt = one LBM step, at U* = 3 on
+D = 20 (ω·Δt = 0.0084) that alone gives a phase error of about 4e-4 rad over
+10 periods. At the stiff U* = 0.5 check it is about 1e-2. The tolerance was
+set without accounting for this known, expected time-step error.
+
+**Replacement test (same purpose, achievable, still strict):**
+- ζ = 0: amplitude must be conserved to relative 1e-6 over 10 periods (this
+  scheme conserves energy exactly for an undamped spring).
+- ζ = 0: the measured period error must agree with the theoretical value
+  (ω·Δt)²/12 to within 10%, and must be < 1e-3 relative for every U* ≥ 3 at
+  D = 20.
+- ζ = 0.05: the measured logarithmic decrement must match the exact value
+  2πζ/√(1−ζ²) within 1%.
+Checked at U* = 3 and 9, D = 20.
