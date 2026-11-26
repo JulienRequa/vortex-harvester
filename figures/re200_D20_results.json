@@ -1,0 +1,9 @@
+{
+  "name": "re200_D20",
+  "Re": 200,
+  "D": 20,
+  "tau": 0.524,
+  "overall": "FAIL (numerical blow-up: NaN before t* = 10, starting 5 cells from the Zou-He inlet)",
+  "grades": {"St": "FAIL (no result)", "Cd": "FAIL (no result)"},
+  "note": "Pre-registered method (Amendment 1: outlet sponge only). A diagnostic run with an extra inlet sponge (runs/_diag_re200_D20_inletsponge, not an official run) stayed stable for 100 t*. See DEVLOG 2026-11-25 Step 5c."
+}

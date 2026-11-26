@@ -98,3 +98,93 @@ coarse Cd ≈ 1.47, just above the Re 100 acceptance band (≤ 1.463).
 Code changes: `lbm.step` has new `periodic_y` and `sponge` arguments.
 `run_fixed.py` has `--topbottom` and `--sponge` options; the default is now
 `--sponge outlet`.
+
+## 2026-11-25 — Step 5b: official validation runs (method = plan + Amendment 1)
+
+All runs: 40D × 20D, U = 0.08 (Ma 0.139), 350 t*, analysis window t* 150–350,
+outlet absorbing layer. Machine: Apple M3, 8 cores, Numba parallel.
+
+| run | τ | St | mean Cd | Cl amp | periods | saturation (Cl / Cd change) | verdict | wall time | MLUPS |
+|---|---|---|---|---|---|---|---|---|---|
+| re100_D20 | 0.548 | 0.1675 PASS | 1.472 **FAIL** | 0.401 FAIL (sec.) | 33.5 | 0.03% / 0.005% | **FAIL** | 2.4 min | 193 |
+| re100_D40 | 0.596 | 0.1692 PASS | 1.422 PASS | 0.375 PASS | 33.8 | 0.29% / 0.03% | **PASS** | 28.5 min | 131 |
+| re200_D20 | 0.524 | — | — | — | — | — | **FAIL (blew up)** | <0.1 min | — |
+| re200_D40 | 0.548 | 0.1989 PASS | 1.450 PASS | 0.765 (report) | 39.8 | 0.21% / 0.03% | **PASS** | 30.5 min | 122 |
+
+Grid check, Re 100 (D20 vs D40): St changes 1.0% (< 3%) PASS; Cd changes
+3.6% (< 5%) PASS → **PASS**. `figures/gridcheck_re100_D20_vs_re100_D40.json`.
+Grid check, Re 200: **not possible** because the coarse run blew up. Graded as
+FAIL (incomplete).
+
+St from FFT and St from the mean spacing of lift peaks agree to 4 digits in
+every run (independent cross-check).
+
+Observations:
+- The coarse Re 100 failure is marginal: Cd = 1.472 vs a limit of 1.463
+  (0.6% over); Cl amplitude 0.401 vs 0.396. Coarse values sit above fine
+  ones (Cd +3.6%, Cl +6.7%), as expected for a staircase body only 20 cells
+  across.
+- All fine-grid values sit above the unconfined targets (Re 100: St +3%,
+  Cd +7%, Cl +14%). That is the direction confinement pushes them (5%
+  blockage between free-slip walls speeds up the flow around the cylinder),
+  and 2D also overpredicts at Re 200. I have not separated how much of the
+  offset is blockage and how much is resolution. A blockage study (e.g. 40D
+  tall domain) would do that if needed.
+- Small residual acoustic peaks remain in the spectra (≈ 1% of the shedding
+  peak at St 0.536, 0.89). Faint upstream stripes are visible in the Re 200
+  vorticity plot. They are not large enough to affect the graded numbers.
+
+## 2026-11-25 — Step 5c: coarse Re 200 blow-up diagnosis
+
+`re200_D20` (τ = 0.524, the lowest τ in the plan) produced NaN before the
+first log line (t* < 10). Tracing it step by step (scratch script) shows that
+the velocity field stays bounded near the cylinder (max |u| ≈ 1.5–1.7 U at
+the shoulders) until step ≈ 1250 (t* = 5). The blow-up then starts at
+x = 0.25D from the inlet. So the cause is the **Zou–He velocity inlet**
+becoming unstable at low τ while start-up pressure waves (from the impulsive
+start) reflect off it. It is not caused by the body.
+
+Diagnostic (not official): the same case with absorbing layers at inlet
+**and** outlet (`runs/_diag_re200_D20_inletsponge`, 100 t*) stayed stable,
+with normal shedding (Cl ≈ ±0.78 by t* = 100).
+
+Not adopted. Changing the inlet would be a second post-hoc method change.
+For consistency it should also mean re-running all four cases, so I am
+leaving the decision to the project owner (proposed **Amendment 2**: inlet
++ outlet absorbing layers, re-run all four cases, ≈ 65 min).
+
+## 2026-11-25 — Step 6: speed and cost estimates
+
+Measured speed (whole run, including logging/checkpoints):
+- coarse (D = 20, 320k nodes): ≈ 190–215 MLUPS → **≈ 0.4 s per t***
+- fine (D = 40, 1.28M nodes): ≈ 120–130 MLUPS → **≈ 5.1 s per t***
+  (slower per node: the 180 MB of populations no longer fit in CPU cache).
+
+Fine-grid cost is ×4 nodes × ×2 time steps (diffusive... here acoustic scaling:
+same U, so steps per t* double with D) ≈ ×8 work, ×12 wall time measured.
+
+**Spring-mounted run (rough estimate, to be checked in Step 2 of the plan).**
+At air-like mass ratio m* ~ 100–500 the body responds slowly. In a
+quasi-steady picture the amplitude grows like e^(σ t*) with σ ≈ a₁/(4 m*)
+(a₁ = slope of the lift curve, order 1). For m* = 200 that gives e-folding
+times of order hundreds of t*, so reaching a steady amplitude probably takes
+~1500–4000 t* rather than 350. A moving body also needs extra work each step
+(moving mask, refilling uncovered nodes, moving-wall bounce-back), assumed
++20%.
+- coarse: ≈ 12–32 min per spring run
+- fine:   ≈ 2.5–7 h per spring run
+
+**Full multi-shape study (assumptions: 5 shapes × 12 flow speeds = 60 spring
+runs; quasi-steady model 5 shapes × 7 angles × 3 Re = 105 fixed runs of
+350 t*):**
+
+| | spring runs | quasi-steady runs | total |
+|---|---|---|---|
+| all coarse (D = 20) | 12–32 h | ≈ 4 h | ≈ 0.7–1.5 days |
+| all fine (D = 40) | 150–420 h | ≈ 52 h | ≈ 8–20 days of continuous compute |
+
+A practical route is to screen on D = 20 and confirm key points on D = 40,
+provided D = 20 is stable at Re up to 250. As it stands it is not (τ = 0.519
+at Re 250 is even lower than the case that blew up). These numbers are
+order-of-magnitude only, mainly because the growth time at high m* is a guess
+until the first spring run.
