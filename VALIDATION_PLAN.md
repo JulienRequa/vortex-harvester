@@ -205,3 +205,91 @@ particular, the original `re100_D20` result stays recorded as **FAIL (Cd
 - The coarse grid still gets graded against the same limits (for the record).
   A coarse FAIL does not invalidate the fine-grid validation, as long as the
   grid check (St < 3%, Cd < 5% change) passes.
+
+---
+
+## v0.1.1 accuracy upgrade — plan (written 2026-11-26, BEFORE any v0.1.1 code or run)
+
+Everything above (original plan, Amendments 1–2, and all v0.1 results
+including FAILs) stays as is. This section adds a new, separately graded
+round of validation.
+
+### Reason
+1. Halfway bounce-back puts the wall halfway between nodes, so a curved body
+   becomes a staircase. That limits accuracy: the v0.1 coarse grid
+   overpredicts Cd by 3–5% relative to the fine grid.
+2. The quasi-steady model needs forces on bodies rotated by small angles
+   (a few degrees). With a staircase, a 2° rotation of a D = 20 square
+   moves its corners by about half a cell, so the mask changes in jumps
+   and the measured forces can jump instead of changing smoothly.
+
+### Change
+- **Interpolated bounce-back (Bouzidi, Firdaouss & Lallemand 2001, linear
+  version).** For every link between a fluid node and a solid node, the true
+  wall position along the link (fraction q, 0 < q ≤ 1, measured from the
+  fluid node) is found once by bisection on the shape function (20 halvings,
+  error < 1e-6 cells). This works for any shape and angle. The returning
+  population is interpolated:
+  q < ½: f_i(x) = 2q·f*_ō(x) + (1 − 2q)·f*_ō(x + c_i);
+  q ≥ ½: f_i(x) = f*_ō(x)/(2q) + (2q − 1)/(2q)·f*_i(x).
+  (ō = direction pointing into the wall; q = ½ gives back plain halfway
+  bounce-back.) If x + c_i is not a usable fluid node, the q ≥ ½ formula is
+  used for that link.
+- **Forces, computed consistently:** momentum exchange on each boundary link
+  using the populations actually leaving and returning on that link:
+  F += c_ō·(f*_ō(x) + f_i(x, t+1)). (For q = ½ this reduces to the v0.1
+  formula.)
+- **Open top/bottom boundaries (needed for v0.2):** free-slip walls are
+  replaced by far-field boundaries. Populations entering through the top
+  and bottom rows are set to the free-stream equilibrium (ρ = 1,
+  u = (U_x∞, U_y∞)), plus absorbing layers 3D thick at top and bottom (same
+  form as the inlet/outlet layers, σ = 0.1·s²). Inlet and outlet are
+  unchanged from Amendment 2. Free-stream velocity is now a vector
+  (U_x∞, U_y∞) everywhere it appears (inlet, layers, top/bottom), with
+  U_y∞ = 0 for fixed bodies. v0.2 will set U_y∞ = −ẏ (moving frame).
+  Consequence: there is no longer a 5%-blockage channel. The flow
+  approximates an unbounded stream, so values should move towards the
+  unconfined references.
+- Everything else is unchanged: domain 40D × 20D, cylinder at 10D, U = 0.08,
+  same τ values, run length 350 t*, analysis window, saturation rule, FFT
+  and amplitude rules, initial perturbation.
+
+### Runs
+A. **Final configuration** (Bouzidi + open top/bottom), circle:
+   `v011_re100_D20`, `v011_re100_D40`, `v011_re200_D20`, `v011_re200_D40`.
+B. **Attribution set** (Bouzidi + v0.1 free-slip walls), circle, same four
+   names with `v011fs_`. This separates the effect of the interpolation
+   from the effect of the boundary change.
+C. **Square angle check:** square of side D, Re = 200, angles 0°, 2°, 5°,
+   final configuration, D = 20 and D = 40 (`v011_sq{0,2,5}_re200_D{20,40}`).
+   Plus the same three angles at D = 20 with the v0.1 staircase method
+   (halfway bounce-back, final top/bottom) for comparison
+   (`v011stair_sq{0,2,5}_re200_D20`).
+
+### Criteria (fixed now)
+1. **Targets and limits: identical to v0.1** (Section 2 table) for every
+   circle run in sets A and B. Primary = St and mean Cd, secondary = Cl
+   amplitude at Re 100. Grid check (Section 3: St < 3%, Cd < 5%) for sets A
+   and B at both Re. Final reported numbers come from D = 40 (coarse-grid
+   decision above).
+2. **Convergence improvement** (does interpolation help?), judged on set B
+   vs the v0.1 Amendment 2 runs. Both use free-slip walls, so they are
+   directly comparable. Six gaps |coarse − fine|/fine (St, Cd, Cl × Re 100,
+   200). v0.1 values: St 1.21 / 1.60%, Cd 3.23 / 4.46%, Cl 4.32 / 4.96%.
+   **IMPROVED** if at least 5 of the 6 gaps are smaller in set B than in
+   v0.1 and none exceeds the grid-check limits; otherwise **NOT IMPROVED**.
+   The set-A gaps are reported too.
+3. **Square angle check** (Re 200, analysis rules as for the circle; mean Cl
+   = time average over the window), graded on D = 40, D = 20 reported:
+   - S1 symmetry: |mean Cl(0°)| < 0.02.
+   - S2 monotonic: mean Cl(0°), Cl(2°), Cl(5°) change in one direction.
+   - S3 smooth: slopes s₁ = [Cl(2°) − Cl(0°)]/2° and
+     s₂ = [Cl(5°) − Cl(2°)]/3° have the same sign and 0.5 ≤ s₂/s₁ ≤ 2.
+   PASS only if S1–S3 all pass. The staircase runs are graded with the same
+   rules for comparison only.
+4. If any run is NOT CONVERGED under rule 5.2, it is extended by 100 t*
+   exactly as in v0.1.
+
+### Stop rule (from the project owner)
+If v0.1.1 fails any primary target (set A, D = 40) or the convergence result
+is NOT IMPROVED, report and stop before v0.2.
