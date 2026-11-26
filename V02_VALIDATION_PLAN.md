@@ -144,3 +144,39 @@ set without accounting for this known, expected time-step error.
 - ζ = 0.05: the measured logarithmic decrement must match the exact value
   2πζ/√(1−ζ²) within 1%.
 Checked at U* = 3 and 9, D = 20.
+
+### Amendment 2 — 2026-11-26 ~11:45, owner instruction, written BEFORE any sweep result was looked at
+Runs v02c_stiff_us0.5, v02c_us3.0 and v02c_us3.5 had finished and been
+auto-analysed by the queue, and us4.0 was running, but no result had been
+read by me or the owner when this was written.
+
+**Reason (owner):** the lift grid study shows the coarse grid (D = 20) is
+the outlier for lift amplitude, so amplitude from the coarse sweep is not
+trusted for grading. Frequencies are much less grid-sensitive (St coarse vs
+fine gap 0.3%).
+
+**Change 1: lock-in START and END are judged by frequency on the coarse
+sweep.** A run is **synchronised (locked in)** when both hold:
+- F1: lift and displacement share one dominant frequency: |f_lift − f_y| / f_y < 2%.
+- F2: that frequency has left the fixed-body shedding frequency and moved
+  towards the natural frequency: |f_y − f_n| < |f_y − f_St0|, where
+  f_St0 = St0·U/D with St0 = 0.1713 (fixed circle, same method and grid,
+  v012_re100_D20) and f_n = U/(U*·D).
+- Near resonance (|f_n − f_St0| / f_St0 < 10%, i.e. about 5.3 < U* < 6.5),
+  F2 cannot tell the two apart, so F1 alone is used.
+Onset = lowest U* and end = highest U* of the largest contiguous block of
+synchronised runs. Graded against the unchanged bands (onset 4.25–5.0, end
+7.0–8.5). A synchronised run outside that block is reported as isolated.
+
+**Change 2: amplitude is graded only after a D = 30 confirmation.** Three
+D = 30 runs (otherwise identical, 500 t*) at the U* of the coarse-sweep
+start, peak amplitude, and end of lock-in. Amplitude statements (peak A*,
+the A* ≥ 0.1 branch) are reported from D = 30, with the coarse values
+alongside. Peak amplitude stays "unconfirmed / report only" (Section 3).
+D = 30 here is the owner's choice for these 3 runs; it does not make D = 30
+the power grid (that needs the owner's OK).
+
+**What stays visible:** the original amplitude rule (A* ≥ 0.1, Section 4)
+is still computed and reported for every run and for the sweep, labelled
+"original rule (Section 4)", next to the frequency rule. Section 5 item 4
+(converged-grid confirmation, 5 runs) is replaced by Change 2 for now.

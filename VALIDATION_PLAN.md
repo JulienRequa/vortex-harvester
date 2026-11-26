@@ -426,3 +426,82 @@ still clearly grid-dependent, which the lift grid study addresses.
 Method from here on: **interpolated bounce-back + open top/bottom + TRT
 (Λ = 3/16)** = v0.1.2. Per the stopping rule, no further method changes
 before v0.2.
+
+## Square follow-up (Option B) — pre-registered 2026-11-26, BEFORE any run below
+
+Approved by the project owner: Option B, to run after the v0.2 coarse sweep.
+Method for every run: v0.1.2 (TRT Λ = 3/16, interpolated bounce-back, open
+top/bottom with absorbing layers), domain 40D × 20D, body centre 10D from
+the inlet, 350 t*, analysis rules exactly as for the circle (last 200 t*).
+D = side length of the square.
+
+### Runs (7)
+| name | Re | D | angle | note |
+|---|---|---|---|---|
+| sqT_re200_D40_a0 | 200 | 40 | 0° | benchmark + smoothness |
+| sqT_re200_D40_a2 | 200 | 40 | 2° | smoothness |
+| sqT_re200_D40_a5 | 200 | 40 | 5° | smoothness |
+| sqT_re200_D40_a0_sh | 200 | 40 | 0° | half-cell shift |
+| sqT_re200_D20_a0_sh | 200 | 20 | 0° | half-cell shift |
+| sqT_re200_D20_a0 | 200 | 20 | 0° | unshifted control for the D20 shift run (added by Claude: the only earlier D20 0° run used BGK, so without this the shift and the collision change would be mixed up; cheap) |
+| sqT_re100_D40_a0 | 100 | 40 | 0° | benchmark at Re 100 |
+
+**Half-cell shift, in plain words:** with the body centre at 10D (a whole
+number of cells), the square's front and back faces fall exactly on grid
+nodes at 0°, where the wall position used by interpolated bounce-back is
+q ≈ 0 or 1 (its least accurate case). The top and bottom faces already sit
+halfway between nodes (the centre is at (ny − 1)/2). Moving the body
+downstream by half a cell puts the front and back faces halfway between
+nodes as well. Nothing physical changes, so any change in the results is a
+numerical artifact.
+
+### A. Benchmark vs Sohankar, Norberg & Davidson (1998), 0°
+Reference values = their **finest-grid** results (their Table IV; their
+coarser grids under-predict rms lift by up to 64% at Re 200 by their own
+account, so the finest grid is their best estimate):
+
+| Re | their case | St | mean Cd | rms Cl |
+|---|---|---|---|---|
+| 200 | Table IV case 7 (Δ = 0.10) | 0.150 | 1.462 | 0.377 |
+| 100 | Table IV case 3 (Δ = 0.15) | 0.146 | 1.478 | 0.153 |
+
+**Pass (each Re, graded on the unshifted D40 run):** St within 5%, mean Cd
+within 10%, rms Cl within 25% of the value above. Rms Cl = standard
+deviation of Cl over the analysis window.
+
+**Domain differences (stated, not corrected for):**
+- Blockage: theirs 5% (frictionless walls at H = 20d); ours the same height,
+  20D, but open top/bottom with absorbing layers instead of walls (our
+  effective blockage is therefore at most 5%). Their own blockage test
+  (5% → 2.5%) moved St, Cd and rms lift by < 3% at Re 100–200, well inside
+  our tolerances.
+- Inlet: theirs 10d upstream of the front face; ours 9.5D.
+- Outlet: theirs 10d downstream, convective condition; ours 29.5D
+  downstream, absorbing layer.
+- Length scale: they use the projected width d = A(cos α + sin α); at 0°,
+  d = A = our D, so the benchmark is unaffected. (Our 2° and 5° runs use the
+  side D; these are not benchmarked.)
+- Method: 2D incompressible finite volume (QUICK) vs our lattice Boltzmann.
+
+**Disclosure:** this reference row was chosen after the v0.1.1 (BGK) square
+results were known. Those runs used their coarse-grid row (rms 0.229) in the
+earlier comparison; against the finest-grid row the v0.1.1 D40 run gives
+St +1.7%, Cd +7.0%, rms Cl +36%. The finest-grid row is chosen because it is
+the authors' own best-resolved value, not because of how our numbers compare;
+the tolerances are the owner's.
+
+### B. Smoothness (unchanged criteria from the v0.1.1 square check)
+On sqT_re200_D40_a{0,2,5}: S1 |mean Cl(0°)| < 0.02; S2 monotonic;
+S3 same-sign slopes with 0.5 ≤ s₂/s₁ ≤ 2. PASS only if S1–S3 all pass.
+
+### C. Shift diagnostic (labels a cause; not itself a pass/fail of the square)
+Compare shifted vs unshifted 0° on the same grid (D40, and D20). The
+"faces on nodes" effect is called **significant** if any of: St differs by
+> 1%, mean Cd by > 2%, rms Cl by > 5%, or |mean Cl| differs by > 0.02.
+Otherwise **not significant** (cause ruled out at this grid).
+
+### D. Overall square verdict and stop rule
+Square method PASS = A passes at both Re AND B passes. If not: STOP after
+reporting, give the owner options (e.g. a finer grid for sharp-cornered
+shapes). The quasi-steady plan (angles, steps) is NOT changed either way
+without the owner's OK.
