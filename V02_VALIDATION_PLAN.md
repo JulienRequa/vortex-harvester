@@ -145,7 +145,7 @@ set without accounting for this known, expected time-step error.
   2πζ/√(1−ζ²) within 1%.
 Checked at U* = 3 and 9, D = 20.
 
-### Amendment 2 — 2026-11-26 ~11:45, owner instruction, written BEFORE any sweep result was looked at
+### Amendment 2 — 2026-11-26 11:38, owner instruction, written BEFORE any sweep result was looked at
 Runs v02c_stiff_us0.5, v02c_us3.0 and v02c_us3.5 had finished and been
 auto-analysed by the queue, and us4.0 was running, but no result had been
 read by me or the owner when this was written.
@@ -182,7 +182,7 @@ is still computed and reported for every run and for the sweep, labelled
 (converged-grid confirmation, 5 runs) is replaced by Change 2 for now.
 
 #### Statement on what was seen before Amendment 2 (recorded at the owner's request)
-Amendment 2 was committed in da71880 at 2026-11-26 11:44:52 (PST). At that moment **3** sweep runs had finished (queue log: v02c_stiff_us0.5 done 10:49, v02c_us3.0 done 11:08, v02c_us3.5 done 11:27) and v02c_us4.0 was half-way (t* ≈ 240 of 500).
+Amendment 2 was committed in da71880 at 2026-11-26 11:38:20 (PST). At that moment **3** sweep runs had finished (queue log: v02c_stiff_us0.5 done 10:49, v02c_us3.0 done 11:08, v02c_us3.5 done 11:27) and v02c_us4.0 was half-way (t* ≈ 240 of 500).
 Checked against the full session transcript, what I had seen of the sweep by then:
 - **Finished runs (stiff, 3.0, 3.5):** only file names (directory listings, `git status`) and the queue log's start/done lines. No lock-in, frequency or amplitude value from their analysis files (`*_spring.json`, `*_analysis.out`) had been printed or read.
 - **Running run v02c_us4.0:** two progress-log lines (t* = 230 and 240), each showing the instantaneous displacement (y/D = −0.039 and +0.005) and Cl. That is a glimpse of the transient at one U*, not an amplitude or frequency result. It is disclosed because it hints at a small motion at U* = 4.0 at that time.
