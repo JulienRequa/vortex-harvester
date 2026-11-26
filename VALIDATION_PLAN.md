@@ -117,4 +117,41 @@ runtime + speed (million lattice updates per second, MLUPS).
 
 ## Amendments
 
-_(none)_
+### Amendment 1 — 2026-11-25: absorbing layer at the outlet (method change, criteria unchanged)
+
+**What happened.** The first run, `re100_D20` (now renamed `re100_D20_v1`),
+shed vortices normally from t* ≈ 30 to 100 (St ≈ 0.17). After that, pressure
+(sound) waves grew until they dominated the forces: lift peaks at
+St = 0.536, 0.889, 1.255, 1.608 match the channel's transverse acoustic modes
+(n · c_s/2H · √(1−Ma²), n = 3, 5, 7, 9) to within 0.5%. Under rule 5.2 the run
+was NOT CONVERGED. Figures are kept as `figures/re100_D20_v1_*`.
+
+**Diagnosis** (four 200 t* runs at Re 100, D 20, each changing one thing;
+fraction of lift power above St = 0.4 in t* 100–200):
+
+| variant | acoustic power fraction |
+|---|---|
+| original (free-slip, plain outflow) | 0.89 |
+| periodic top/bottom | 0.002 |
+| free-slip + sponge at outlet only | 0.000 |
+| free-slip + sponge on all four edges | 0.000 |
+| U = 0.05 (lower Mach) | blew up (NaN) |
+
+The plain zero-gradient outflow is the cause. Vortices crossing it create
+pressure pulses that reflect back into the domain. A sponge at the outlet
+alone removes the problem and keeps the planned free-slip walls (and
+therefore the planned 5% blockage).
+
+**Change.** Section 4, "Outlet (right)" now reads: zero-gradient outflow
+**plus an absorbing layer over the last 3D of the domain (x = 37D–40D).** In
+that layer, populations are relaxed each step towards the free-stream
+equilibrium (ρ = 1, u = (U, 0)) with strength σ = 0.1·s², where s rises
+from 0 to 1 across the layer. The layer starts 27D behind the cylinder.
+
+**Unchanged:** all targets, acceptance bands, grid-check tolerances, analysis
+rules, run length, domain size, U, τ, and run order.
+
+**Disclosure.** The diagnostic runs gave a preview of coarse-grid (D = 20)
+values with the fix: St ≈ 0.167–0.169, mean Cd ≈ 1.47–1.49 (over 100–200 t*,
+not the official window). This preview was seen before the official runs.
+No criterion was changed because of it.

@@ -24,9 +24,14 @@ BOUNDARIES (see VALIDATION_PLAN.md section 4 for the reasons)
   body       : halfway bounce-back (no-slip). A population that would enter
                the solid is sent back where it came from, reversed.
   left       : Zou-He velocity inlet, u = (U, 0).
-  right      : zero-gradient outflow (copy from neighbour).
+  right      : zero-gradient outflow (copy from neighbour), with an
+               absorbing "sponge" layer in front of it (see `sponge` in
+               step()). Without the sponge, vortices leaving the domain made
+               pressure pulses that echoed around the channel and ruined the
+               forces (DEVLOG 2026-11-25, run re100_D20_v1).
   top/bottom : free-slip (mirror reflection: vertical velocity flips sign,
                horizontal velocity is kept, so there is no wall friction).
+               Periodic is available as an option.
 
 IMPLEMENTATION NOTE ("pull" scheme)
 We store post-collision populations in f_in. A node gathers ("pulls") each
@@ -84,7 +89,7 @@ def equilibrium(rho, ux, uy):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows):
+def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows, periodic_y, sponge):
     """
     Advance the flow by ONE time step (stream + collide), in place into f_out.
 
@@ -95,6 +100,13 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows):
     u_in    : inlet velocity (lattice units)
     fx_rows, fy_rows : (ny,) scratch arrays; row y receives the force on the
                        body from that row. Summed afterwards -> total force.
+    periodic_y : False = free-slip top/bottom walls; True = periodic
+                 (what leaves through the top re-enters at the bottom)
+    sponge  : (ny, nx) array, 0 almost everywhere. Where > 0 (an absorbing
+              "sponge" layer near the domain edges) populations are pulled a
+              fraction sponge[y, x] of the way towards the free-stream
+              equilibrium (rho = 1, u = (u_in, 0)) every step. This soaks up
+              pressure (sound) waves so they cannot bounce around the domain.
 
     The rows (y) are processed in parallel on all CPU cores (prange).
     """
@@ -103,6 +115,11 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows):
 
     for y in prange(ny):
         fl = np.empty(9)       # the 9 populations arriving at this node
+        # free-stream equilibrium (target of the sponge layer)
+        feq_inf = np.empty(9)
+        for i in range(9):
+            cu = CX[i] * u_in
+            feq_inf[i] = W[i] * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * u_in * u_in)
         fx_acc = 0.0           # force on the body collected along this row
         fy_acc = 0.0
 
@@ -116,9 +133,12 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows):
                 ys = np.int64(y) - CY[i]
                 j = np.int64(i)            # which population we read there
 
-                # Top / bottom: free-slip. The population came off the wall
+                # Top / bottom, periodic: wrap around.
+                if periodic_y:
+                    ys = ys % ny
+                # Top / bottom, free-slip: the population came off the wall
                 # as a mirror image of one that hit it from the node beside us.
-                if ys < 0 or ys >= ny:
+                elif ys < 0 or ys >= ny:
                     j = MIRROR_Y[i]
                     ys = np.int64(y)
 
@@ -171,7 +191,12 @@ def step(f_in, f_out, solid, omega, u_in, fx_rows, fy_rows):
             for i in range(9):
                 cu = CX[i] * ux + CY[i] * uy
                 feq = W[i] * rho * (1.0 + 3.0 * cu + 4.5 * cu * cu - 1.5 * usq)
-                f_out[i, y, x] = fl[i] + omega * (feq - fl[i])
+                fpost = fl[i] + omega * (feq - fl[i])
+                # ---------------- 5. SPONGE (only near edges) -------------
+                sg = sponge[y, x]
+                if sg > 0.0:
+                    fpost += sg * (feq_inf[i] - fpost)
+                f_out[i, y, x] = fpost
 
         fx_rows[y] = fx_acc
         fy_rows[y] = fy_acc

@@ -58,3 +58,43 @@ no NaN, max local Mach 0.18, Cd ≈ 1.25 at t* = 20 (before shedding is
 established), checkpoint resume works. Speed ≈ 280 MLUPS (million lattice
 updates per second) on 8 cores. Staircase circle at D = 20 has the area of a
 circle with D = 19.93 (0.3% smaller than nominal).
+
+## 2026-11-25 — Step 5a: first run failed (outlet echo) → diagnosis → Amendment 1
+
+**Run `re100_D20` (now `re100_D20_v1`), 2.2 min, 216 MLUPS.**
+Shedding started at t* ≈ 30. Between t* 40 and 100 the signal was clean:
+St = 0.173, Cd = 1.44. After t* ≈ 100 a disturbance grew until lift spikes
+reached ±10. The analysis gave St = 0.536, Cd = 1.575, Cl amplitude = 2.3, and
+NOT CONVERGED (Cl amplitude halves differ by 25%). The vorticity snapshot
+showed a normal wake, but also stripes filling the whole channel, upstream
+too: pressure waves.
+
+Spectrum check: lift peaks at St = 0.536 / 0.889 / 1.255 / 1.608 equal the
+channel's transverse acoustic modes n·c_s/(2H)·√(1−Ma²) for n = 3, 5, 7, 9
+(0.536 / 0.893 / 1.250 / 1.608). Drag peaks at the even modes (0.36, 0.72,
+1.44). So sound waves were bouncing between the top and bottom walls and
+being fed energy. (The LBM is slightly compressible, so it carries sound. Real
+air at these speeds has acoustic frequencies far above the shedding frequency,
+so this is purely a numerical artifact.)
+
+Diagnostic runs (200 t*, Re 100, D 20; `runs/_diag_*`; summary script in the
+session scratchpad, numbers copied here):
+
+| variant | St (100–200) | Cd | lift power at St>0.4 |
+|---|---|---|---|
+| periodic top/bottom | 0.1675 | 1.473 | 0.002 |
+| sponge outlet only | 0.1675 | 1.473 | 0.000 |
+| sponge all edges | 0.1688 | 1.486 | 0.000 |
+| U = 0.05 | blew up (NaN at τ = 0.530) | | |
+
+Conclusion: the plain zero-gradient outflow reflects and amplifies the
+pressure pulses that vortices make when they leave the domain. Fix: an
+absorbing "sponge" layer over the last 3D before the outlet. This is a
+standard technique. Free-slip walls are kept as planned. Written up as
+**Amendment 1** in VALIDATION_PLAN.md and committed before the official runs.
+Targets and analysis rules are unchanged. Disclosed: the diagnostics previewed
+coarse Cd ≈ 1.47, just above the Re 100 acceptance band (≤ 1.463).
+
+Code changes: `lbm.step` has new `periodic_y` and `sponge` arguments.
+`run_fixed.py` has `--topbottom` and `--sponge` options; the default is now
+`--sponge outlet`.

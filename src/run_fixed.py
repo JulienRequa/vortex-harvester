@@ -47,6 +47,9 @@ def build_config(args):
         tstar_end=args.tstar, steps_per_tstar=steps_per_tstar,
         n_steps=int(round(args.tstar * steps_per_tstar)),
         checkpoint_every=args.checkpoint_every,
+        topbottom=args.topbottom,
+        sponge=dict(edges=[] if args.sponge == "none" else args.sponge.split(","),
+                    width_D=args.sponge_width, max=args.sponge_max),
         perturb=dict(box_x_D=[1.0, 3.0], box_y_D=[0.0, 1.0], uy_over_U=0.1),
     )
 
@@ -73,6 +76,23 @@ def initial_state(cfg, solid):
     return lbm.equilibrium(rho, ux, uy)
 
 
+def sponge_field(cfg):
+    """
+    Strength of the absorbing layer at each node: 0 in the interior, rising
+    smoothly (quadratically) to sponge.max at each chosen edge over sponge.width_D.
+    A gradual ramp matters: a sudden jump in damping would itself reflect waves.
+    """
+    ny, nx, D = cfg["ny"], cfg["nx"], cfg["D"]
+    sp = cfg["sponge"]
+    L = sp["width_D"] * D
+    X, Y = np.meshgrid(np.arange(nx, dtype=float), np.arange(ny, dtype=float))
+    depth = np.zeros((ny, nx))   # how far into a layer each node is (0..1)
+    dist = {"inlet": X, "outlet": (nx - 1) - X, "bottom": Y, "top": (ny - 1) - Y}
+    for e in sp["edges"]:
+        depth = np.maximum(depth, np.clip(1 - dist[e] / L, 0, 1))
+    return sp["max"] * depth**2
+
+
 def save_checkpoint(path, f, n_done, fx, fy, wall):
     """Write atomically (temp file + rename) so a crash never leaves a broken checkpoint."""
     tmp = path + ".tmp.npz"
@@ -93,6 +113,11 @@ def main():
     ap.add_argument("--ly", type=float, default=20.0, help="domain height / D")
     ap.add_argument("--xc", type=float, default=10.0, help="body centre from inlet / D")
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
+    ap.add_argument("--topbottom", choices=["freeslip", "periodic"], default="freeslip")
+    ap.add_argument("--sponge", default="outlet",
+                    help="comma list of edges with an absorbing layer: inlet,outlet,top,bottom (or none)")
+    ap.add_argument("--sponge-width", type=float, default=3.0, help="sponge thickness / D")
+    ap.add_argument("--sponge-max", type=float, default=0.1, help="max sponge strength per step")
     ap.add_argument("--checkpoint-every", type=int, default=10000, help="steps")
     args = ap.parse_args()
 
@@ -144,6 +169,8 @@ def main():
         f"tau={cfg['tau']:.4f} Ma={cfg['mach']:.3f} steps={n_steps}")
 
     f2 = f.copy()
+    sponge = sponge_field(cfg)
+    periodic_y = cfg["topbottom"] == "periodic"
     omega = 1.0 / cfg["tau"]
     U = cfg["U"]
     ny = cfg["ny"]
@@ -155,7 +182,7 @@ def main():
 
     # Compile the kernel once before timing (first call triggers Numba).
     t_c = time.time()
-    lbm.step(f, f2, solid, omega, U, fxr, fyr)
+    lbm.step(f, f2, solid, omega, U, fxr, fyr, periodic_y, sponge)
     say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
         "the warm-up step is not counted in the results")
 
@@ -163,7 +190,7 @@ def main():
     t0 = time.time()
     n_start = n_done
     while n_done < n_steps:
-        lbm.step(f, f2, solid, omega, U, fxr, fyr)
+        lbm.step(f, f2, solid, omega, U, fxr, fyr, periodic_y, sponge)
         f, f2 = f2, f                        # swap buffers: output becomes input
         fx[n_done] = fxr.sum()
         fy[n_done] = fyr.sum()
