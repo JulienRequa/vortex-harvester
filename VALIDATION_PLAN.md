@@ -293,3 +293,60 @@ C. **Square angle check:** square of side D, Re = 200, angles 0°, 2°, 5°,
 ### Stop rule (from the project owner)
 If v0.1.1 fails any primary target (set A, D = 40) or the convergence result
 is NOT IMPROVED, report and stop before v0.2.
+
+### v0.1.1 verdict (recorded 2026-11-26)
+
+- All circle targets PASS on both grids at Re 100 and 200 (set A, final
+  configuration). All grid checks PASS.
+- **Convergence criterion: NOT IMPROVED.** 4 of 6 coarse-vs-fine gaps were
+  smaller than in v0.1, and 5 were required. St and Cd gaps shrank strongly;
+  the lift-amplitude gap did not (Re 100: 4.32 → 4.40%, Re 200: 4.96 → 6.18%
+  in the free-slip comparison set).
+- Interpretation, **UNTESTED**: the coarse-grid lift bias changed sign
+  (staircase: +4–5%; interpolated: −4 to −7%). The staircase error may have
+  been partly cancelling a second, opposite resolution error that is now
+  exposed ("cancelling errors" idea). Not tested.
+- **Decision (project owner, 2026-11-26): keep v0.1.1** (interpolated
+  bounce-back + open top/bottom) as the current method.
+
+## v0.1.2 attempt — TRT collision (plan written 2026-11-26, BEFORE coding)
+
+### Reason
+With BGK (one relaxation time τ), where a bounce-back wall effectively sits
+depends on τ. Coarse and fine grids run at different τ (e.g. Re 100: 0.548
+vs 0.596), so the cylinder is effectively a slightly different size on each
+grid. That could explain the lift gap. TRT (two relaxation times) relaxes the
+symmetric and antisymmetric parts of the populations separately:
+- τ⁺ sets the viscosity (ν = (τ⁺ − ½)/3, same as BGK);
+- τ⁻ is chosen through the "magic" parameter Λ = (τ⁺ − ½)(τ⁻ − ½) = 3/16.
+
+With Λ fixed, the wall position stops depending on τ, and TRT is usually
+more stable than BGK at low τ.
+Caveat stated in advance: the exact τ-independence is proven for plain
+bounce-back. With the linear interpolation of v0.1.1 it is approximately
+true, not exact.
+
+### Change
+Collision only: TRT with Λ = 3/16 replaces BGK. Everything else is identical
+to v0.1.1 set A (interpolated bounce-back, open top/bottom, absorbing
+layers, same domain, U, τ⁺ = old τ, run length, analysis).
+
+### Runs
+`v012_re100_D20`, `v012_re100_D40`, `v012_re200_D20`, `v012_re200_D40`.
+
+### Criteria (fixed now)
+- Same targets and limits as v0.1 (Section 2) on all four runs, plus the grid
+  check (Section 3).
+- Lift gap must shrink at both Re: |Cl_D20 − Cl_D40|/Cl_D40 smaller than
+  v0.1.1 set A (Re 100: 3.74%, Re 200: 7.03%).
+- St and Cd gaps must not get worse than v0.1.1 set A (St 0.51 / 0.42%,
+  Cd 0.11 / 1.37%). Because some of these are already tiny, "not worse"
+  means: new gap ≤ old gap, OR new gap < 0.5% (an order of magnitude
+  below the 3% / 5% grid-check limits).
+- **PASS = all targets pass AND both lift gaps shrink AND no St/Cd gap gets
+  worse.** Otherwise FAIL.
+
+### Stopping rule (project owner)
+This is the **last method change before v0.2**. If TRT fails: revert to
+v0.1.1, accept the lift gap, and use the converged grid (from the lift grid
+study) for lift- and power-based results.

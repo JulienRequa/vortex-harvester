@@ -1,0 +1,42 @@
+{
+  "name": "v011stair_sq2_re200_D20",
+  "shape": "square",
+  "angle_deg": 2.0,
+  "bounceback": "halfway",
+  "topbottom": "open",
+  "Re": 200.0,
+  "D": 20,
+  "grid": [
+    800,
+    400
+  ],
+  "tau": 0.524,
+  "mach": 0.13856406460551018,
+  "blockage": 0.05,
+  "D_effective_area": 22.56758334191025,
+  "interp_fallback_links": null,
+  "window_tstar": [
+    150.004,
+    350.0
+  ],
+  "n_periods": 31.71813113326424,
+  "St": 0.15859382754287205,
+  "St_peak_spacing": 0.15859373401272842,
+  "Cd_mean": 1.5551227581452887,
+  "Cl_mean": 0.08808752501647187,
+  "Cl_amp": 0.6558103602677255,
+  "Cl_rms": 0.46421599224954224,
+  "Cd_amp": 0.05618238344933302,
+  "saturation": {
+    "Cl_amp_change": 7.023573928440141e-08,
+    "Cd_mean_change": 0.0001272889514127935,
+    "converged": true
+  },
+  "targets": null,
+  "grades": {},
+  "overall": "NO TARGET",
+  "runtime_min": 18.94828446706136,
+  "mlups": 24.628438921628707,
+  "steps": 87500,
+  "nodes": 320000
+}
