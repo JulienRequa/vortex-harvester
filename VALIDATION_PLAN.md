@@ -350,3 +350,61 @@ layers, same domain, U, τ⁺ = old τ, run length, analysis).
 This is the **last method change before v0.2**. If TRT fails: revert to
 v0.1.1, accept the lift gap, and use the converged grid (from the lift grid
 study) for lift- and power-based results.
+
+## Lift grid study (plan written 2026-11-26, BEFORE the TRT result is known and before any grid-study run)
+
+### Purpose
+Lift (and therefore harvested power) converges more slowly with grid size
+than St or Cd. This study finds out how fine the grid must be for lift,
+gives a grid-independent estimate, and gives the error bar to quote.
+
+### Method
+The **winner of the v0.1.2 decision**: TRT (v0.1.2) if it PASSES, otherwise
+BGK (v0.1.1). All other settings exactly as that method's validation runs.
+The existing D = 20 and D = 40 runs of the winning method are reused (same
+settings, so no reruns). New runs:
+- D = 30 at Re 100 and Re 200;
+- D = 60 at Re 100 only.
+
+Names: `gs_<method>_re<Re>_D<D>` (method = `v011` or `v012`). Analysis rules
+are identical to Section 5.
+
+### Quantities
+Cl amplitude (main), plus St and mean Cd (reported).
+
+### Convergence rule (Re 100)
+Lift is "converged at D = 40" if |Cl(D40) − Cl(D60)| / Cl(D60) < 2%. If not,
+report the smallest grid D whose difference from D = 60 is < 2% (only the
+D = 60 run itself can then qualify, i.e. "none of the tested grids below 60").
+
+### Re 200 (no D = 60 run)
+No pass/fail. Report the Richardson-based error estimate of the D = 40 value
+(below). If it is < 2% the D = 40 lift is called converged at Re 200 too;
+otherwise it is flagged.
+
+### Grid-independent estimate: Richardson extrapolation
+Idea in plain words: on a fine enough grid, the error shrinks in a regular
+way, error ≈ C·h^p (h = grid spacing ∝ 1/D, p = the order of accuracy). With
+results on three grids we can solve for p and C and extrapolate to h = 0,
+i.e. an infinitely fine grid.
+- Use the three finest grids available (Re 100: D = 30, 40, 60; Re 200:
+  D = 20, 30, 40). Fit f(D) = f∞ + C·D^(−p) exactly through the three
+  points (solve for f∞, C, p numerically).
+- Error bar (Grid Convergence Index, Roache; Celik et al. 2008):
+  GCI = 1.25 · |f_finest − f_second| / |f_finest| / (r^p − 1),
+  with r = D_finest / D_second. Quote lift as
+  f_finest ± GCI·f_finest, alongside f∞.
+- Reliability check: if the three values do not change monotonically
+  (oscillatory convergence), or the fitted p is outside 0.5–4, Richardson
+  extrapolation is called unreliable. The error bar is then the full range
+  of the three values divided by the finest value, and no f∞ is quoted.
+
+### Error bar for power
+Harvested power ∝ (amplitude)², and in the linear response regime amplitude
+∝ lift, so the first estimate is: relative power error ≈ 2 × relative lift
+error. This estimate is to be checked directly with v0.2 runs on two grids.
+
+### Grid roles (decided now)
+- **Coarse grid (D = 20):** screening of lock-in range and frequencies only.
+- **Converged grid** (the one this study selects): all power and lift-based
+  results.
