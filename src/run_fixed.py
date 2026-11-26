@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--xc", type=float, default=10.0, help="body centre from inlet / D")
     ap.add_argument("--tstar", type=float, default=350.0, help="run length in t* = t U / D")
     ap.add_argument("--topbottom", choices=["freeslip", "periodic"], default="freeslip")
-    ap.add_argument("--sponge", default="outlet",
+    ap.add_argument("--sponge", default="inlet,outlet",
                     help="comma list of edges with an absorbing layer: inlet,outlet,top,bottom (or none)")
     ap.add_argument("--sponge-width", type=float, default=3.0, help="sponge thickness / D")
     ap.add_argument("--sponge-max", type=float, default=0.1, help="max sponge strength per step")

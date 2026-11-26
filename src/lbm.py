@@ -23,7 +23,9 @@ Physical meaning comes only through dimensionless numbers (Re, St, Cd, Cl).
 BOUNDARIES (see VALIDATION_PLAN.md section 4 for the reasons)
   body       : halfway bounce-back (no-slip). A population that would enter
                the solid is sent back where it came from, reversed.
-  left       : Zou-He velocity inlet, u = (U, 0).
+  left       : Zou-He velocity inlet, u = (U, 0), with an absorbing layer
+               behind it (Amendment 2: without it the inlet went unstable
+               at tau = 0.524, run re200_D20).
   right      : zero-gradient outflow (copy from neighbour), with an
                absorbing "sponge" layer in front of it (see `sponge` in
                step()). Without the sponge, vortices leaving the domain made

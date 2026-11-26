@@ -155,3 +155,53 @@ rules, run length, domain size, U, τ, and run order.
 values with the fix: St ≈ 0.167–0.169, mean Cd ≈ 1.47–1.49 (over 100–200 t*,
 not the official window). This preview was seen before the official runs.
 No criterion was changed because of it.
+
+### Amendment 2 — 2026-11-25: absorbing layer at the inlet as well (method change, criteria unchanged)
+
+**Adopted after seeing a result.** Under Amendment 1, the coarse Re 200 run
+(`re200_D20`, τ = 0.524) blew up before t* = 5. The blow-up started 5 cells
+from the Zou–He velocity inlet: the inlet became unstable as start-up
+pressure waves reflected off it. A diagnostic run with an extra inlet layer
+stayed stable (DEVLOG, Step 5c). The project owner approved this amendment
+after seeing that crash and the results of the other three runs.
+
+**What the inlet layer does.** It is the same mechanism as the outlet layer.
+Over the first 3D of the domain (x = 0 to 3D), every step, the populations
+are nudged towards the free-stream equilibrium (ρ = 1, u = (U, 0)). The
+strength is σ = 0.1·s², with s rising from 0 at x = 3D to 1 at the inlet. The
+flow there is already almost exactly free stream, so the nudge does almost
+nothing to it. It mainly soaks up pressure waves travelling upstream before
+they can reflect off the inlet.
+
+**Distance from the cylinder.** The layer ends at x = 3D. The cylinder centre
+is at x = 10D, so the front of the cylinder is 6.5D downstream of the layer.
+The layer's strength is zero at its inner edge and only 0.1·(1/3)² ≈ 0.011
+one diameter inside it. In potential flow, the cylinder slows the incoming
+flow by about (R/x)² ≈ (0.5/7)² ≈ 0.5% at 7D upstream, so the layer acts on
+flow that is already within ~0.5% of free stream.
+Pre-registered check: in the Re 100, D 40 final snapshot, the centreline
+streamwise velocity at x = −3D (3D upstream of the cylinder centre) must
+differ between Amendment 1 (`re100_D40`) and Amendment 2 (`re100_D40_a2`)
+by less than 0.5% of U. If it does not, this is reported and the layer is
+reconsidered before any further use.
+
+**Reruns.** All four cases are rerun with identical settings except the
+inlet layer, named `re100_D20_a2`, `re100_D40_a2`, `re200_D20_a2`,
+`re200_D40_a2`. The Amendment 1 runs and their verdicts stay on record. In
+particular, the original `re100_D20` result stays recorded as **FAIL (Cd
+1.472 vs limit 1.463, 0.6% over)** even if its rerun passes.
+
+**Unchanged:** all pass/fail limits, analysis rules, run length, domain, U,
+τ, outlet layer.
+
+### Decision — 2026-11-25: role of the coarse grid (decided before the Amendment 2 reruns)
+
+- Coarse grid (D = 20) = **fast screening only** (e.g. finding where things
+  happen in a parameter sweep). **All final reported numbers come from the
+  fine grid (D = 40).**
+- The coarse-vs-fine bias, (coarse − fine)/fine for St, mean Cd and Cl
+  amplitude at Re 100 and Re 200 (from the `_a2` runs), is reported as a known
+  correction to apply when reading coarse screening results.
+- The coarse grid still gets graded against the same limits (for the record).
+  A coarse FAIL does not invalidate the fine-grid validation, as long as the
+  grid check (St < 3%, Cd < 5% change) passes.
