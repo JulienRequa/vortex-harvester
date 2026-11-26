@@ -180,3 +180,11 @@ the power grid (that needs the owner's OK).
 is still computed and reported for every run and for the sweep, labelled
 "original rule (Section 4)", next to the frequency rule. Section 5 item 4
 (converged-grid confirmation, 5 runs) is replaced by Change 2 for now.
+
+#### Statement on what was seen before Amendment 2 (recorded at the owner's request)
+Amendment 2 was committed in da71880 at 2026-11-26 11:44:52 (PST). At that moment **3** sweep runs had finished (queue log: v02c_stiff_us0.5 done 10:49, v02c_us3.0 done 11:08, v02c_us3.5 done 11:27) and v02c_us4.0 was half-way (t* ≈ 240 of 500).
+Checked against the full session transcript, what I had seen of the sweep by then:
+- **Finished runs (stiff, 3.0, 3.5):** only file names (directory listings, `git status`) and the queue log's start/done lines. No lock-in, frequency or amplitude value from their analysis files (`*_spring.json`, `*_analysis.out`) had been printed or read.
+- **Running run v02c_us4.0:** two progress-log lines (t* = 230 and 240), each showing the instantaneous displacement (y/D = −0.039 and +0.005) and Cl. That is a glimpse of the transient at one U*, not an amplitude or frequency result. It is disclosed because it hints at a small motion at U* = 4.0 at that time.
+- The only spring-run frequency seen before the amendment came from the ungraded smoke test (`_test_spring`, U* = 5, 60 t*, 07:44, before the sweep).
+The rule was requested by the owner (frequency-based), and the thresholds (2% shared frequency, closer-to-f_n test, 10% near-resonance waiver) reuse the 2% value already in Section 4, plus choices made without sweep data.
