@@ -140,3 +140,50 @@ extension to 400 t*, reported alongside the original FAIL.
 - Still "not settled". This is expected: per RULE_AUDIT.md finding 2, the
   forced-run settling test cannot pass when the wake is not locked to the
   forcing, as at A* = 0.01.
+
+## RESULT (graded 2026-11-27 13:20 with src/report_v03.py, committed before T3 was opened; rules unchanged): **FAIL → STOP**
+All 32 runs completed. Seven unsettled T3 points were extended once to 400
+t*, as Section 1 requires: U* 5.0 A* 0.1–0.4, U* 7.0 A* 0.1, U* 7.5 A* 0.1
+and 0.2. Figures: figures/v03_report.json, figures/v03_maps.png.
+
+| test | result | details |
+|---|---|---|
+| T1 zero motion | PASS (Amendment 1) / FAIL as written | f −0.005%, Cd +0.01%; still "not settled" (RULE_AUDIT finding 2) |
+| T2 replay U* 5.0 | PASS | \|Cl_v\|/\|Cl_1\| 0.008, f_pred −0.01% |
+| T2 replay U* 6.0 | PASS | 0.009, 0.00% |
+| T2 replay U* 7.0 | PASS | 0.003, +0.004% |
+| T3 U* 6.0 | PASS | A0 0.465 vs free 0.468 (−0.002); f_pred +0.02% |
+| T3 U* 7.0 | PASS | A0 0.333 vs 0.341 (−0.008); f_pred +0.05% |
+| T3 U* 7.5 | PASS | A0 0.219 vs 0.232 (−0.013, limit 0.03); f_pred +0.02% |
+| T3 U* 5.0 | **FAIL** | Cl_v < 0 at every amplitude (−0.013 … −0.60) → prediction "no oscillation above 0.1"; free A* 0.532 |
+
+**Overall: FAIL** (T3 at U* 5.0). Per Section 2: STOP and give the owner
+options. The method, criteria and analysis are unchanged.
+
+Extensions moved the unlocked low-amplitude points, as RULE_AUDIT finding
+2 predicts: U* 7.0 A* 0.1 Cl_v went 0.085 → 0.050. No verdict changed.
+
+### Diagnosis — POST HOC, not part of the grading
+At U* 5.0 (f* = 0.193, above the fixed-body shedding frequency 0.171) the
+forced flow shows **two different wake states**:
+
+| state | where | Cl_y | mean Cd | Cl_v |
+|---|---|---|---|---|
+| low-drag | A* 0.1–0.5 | 0.6 → 2.26 (rising) | 1.64–1.78 | all negative |
+| high-drag | A* 0.6, 0.7, and the T2 replay at A* 0.532 | 0.50–0.58 | 2.24–2.44 | +0.005 at 0.532, then negative |
+
+The free m* = 10 run has Cd 2.236, the same as the replay (2.236). So
+the free body sits on the high-drag state, where Cl_v crosses zero at
+about A* 0.53–0.54 (between the replay and A* 0.6). The pre-registered
+rule ("first + to − crossing starting from small amplitude", at the final
+frequency) only follows the low-drag state, which never gives energy to
+the body at this frequency.
+
+**Hypothesis (untested):** the m* = 10 body reaches the high-drag state
+because its frequency changes during the build-up. A body at air-like m*
+cannot shift its frequency (f* ≈ 1/U*), and the settling calibration
+found that at U* 5 the body does NOT lock in at m* 50 (A* 0.125) or 100
+(A* 0.06). That is the map's prediction for a body starting from rest.
+If this holds, the method is right in the regime the study needs and
+fails only where frequency shift matters (low m*). Testing it needs a
+new, pre-registered check.

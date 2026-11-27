@@ -183,6 +183,18 @@ m* 100. At U* 5 the lock-in is lost for m* ≥ 50. The pre-registered "linear
 scaling" test failed, because U* 5 changes state. This is evidence for using
 prescribed-motion maps at air-like m*.
 
+### v0.3 prescribed-motion validation (circle, Re 100, D20), 2026-11-27 — FAIL (pre-registered)
+- Replays of free-vibration motion reproduce zero energy transfer and the
+  free frequency (within 0.05%) at U* 5, 6 and 7.
+- Energy maps predict the free amplitude at U* 6 (0.465 vs 0.468),
+  7 (0.333 vs 0.341) and 7.5 (0.219 vs 0.232).
+- At U* 5 the map has two wake states (low-drag, Cd ≈ 1.7; high-drag,
+  Cd ≈ 2.3). The pre-registered rule follows the low-drag one, which
+  predicts no oscillation, while the m* = 10 body sits on the high-drag
+  one (Cd 2.236, matched exactly by the replay).
+- Post hoc: consistent with the m* 50/100 runs losing lock-in at U* 5.
+  Not yet tested.
+
 ### 2.4 v0.2 VIV validation (circle, Re 100, m* = 2m/(ρD²) = 10, ζ = 0, coarse D20)
 Benchmark Menon & Mittal 2021 (lock-in ends between U* 7.5 and 8.0) and
 Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).

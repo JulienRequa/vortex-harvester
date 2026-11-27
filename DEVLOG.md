@@ -645,3 +645,6 @@ Linear-scaling rule FAILS (U* 5: b = 2.1, because the body leaves lock-in at m* 
 - V03 Amendment 1 committed 11:34:14 (refined frequency estimator for frequency-based tests; T1 FAIL as written kept).
 - report_v03.py committed 11:35:42, before any T3 result was opened.
 - Rule audit (RULE_AUDIT.md, src/rule_audit.py): 84/92 synthetic cases return the expected verdict. Can't-pass-by-design: T1 plain FFT (amended), forced-run settling at unlocked points. Other findings: unguarded s2/s1 crash in report_square_followup.py, inclusive/strict boundary inconsistency, energy-check window-phase error ~±0.005, coarse "throughout" check for unsettled spring runs. No past verdict changed; v0.2 PASS shown not to depend on finding 6. Two of my own synthetic cases were wrong at first and were corrected (logged in RULE_AUDIT.md).
+
+## 2026-11-27 13:20 — v0.3 validation graded: FAIL (T3 at U* 5.0) → STOP
+T1 PASS (Amendment 1), T2 all PASS, T3 PASS at U* 6/7/7.5, FAIL at U* 5.0 (two wake states; the rule follows the low-drag one). 7 pre-registered extensions done; no verdict changed. Diagnosis and an untested hypothesis are recorded, labelled post hoc. Options to the owner. No jobs running.
