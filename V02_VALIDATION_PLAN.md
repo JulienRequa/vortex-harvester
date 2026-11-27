@@ -258,3 +258,37 @@ Three results, all kept on record:
    v0.2 validation:** onset 4.25, end 7.75 → **v0.2 coarse benchmark PASS.**
 Amplitude statements (peak A*) still wait for the D = 30 confirmation runs
 at U* = 4.75, 6.0, 7.75 (Amendment 2, Change 2).
+
+## Settling-time calibration — pre-registered 2026-11-26 (owner-approved), BEFORE any run
+**Purpose:** replace the extrapolated settling times in RUNTIME_ESTIMATE.md
+with measured ones at higher mass ratio. Not a pass/fail test of the solver.
+
+**Runs (6), circle, v0.1.2, Re 100, D = 20, ζ = 0, start from rest (as the sweep):**
+`v02cal_m50_us{5.0,6.0,7.0}` with m* = 50, 1 500 t*;
+`v02cal_m100_us{5.0,6.0,7.0}` with m* = 100, 3 000 t*.
+(U* chosen to match points already measured at m* = 10 (all three) and
+m* = 20 (5.0 and 7.0); run lengths = 1.5× the linear-scaling prediction for
+U* = 7.0 plus the 200 t* window.)
+
+**What is measured (defined now):**
+1. **Settling time t_s:** split the run into blocks of 5 oscillation periods
+   (period from the last-200-t* FFT). A_final = amplitude of the last block.
+   t_s = start time of the first block after which every block is within
+   2% of A_final. If the Section 4 settling rule (last two 10-period blocks
+   within 1%) fails at the end of the run, t_s is reported as "> run length".
+2. **Growth rate σ:** fit ln(block amplitude) vs t over the blocks where the
+   amplitude is between 10% and 50% of A_final (exponential-growth phase);
+   σ in 1/t*. Reported if at least 3 blocks qualify.
+3. Also reported with the Section 4 rules: A*, f_y/f_n, lock-in by the
+   original amplitude rule, energy check.
+4. **Scaling:** for each U*, fit t_s = C·m*^b using m* = 10, 20 (where
+   available), 50, 100. **Prediction (stated now):** b ≈ 1 (linear in m*).
+   "Linear scaling supported" if 0.7 ≤ b ≤ 1.3 at every U* where t_s is
+   measured at ≥ 3 mass ratios; otherwise report the measured b and use it
+   instead in RUNTIME_ESTIMATE.md. Also σ·m* should be roughly constant
+   (reported, not graded).
+**Known risk (stated now):** at high m* the lock-in range narrows towards
+U* ≈ 1/St ≈ 5.8, so U* = 5.0 and 7.0 may fall outside lock-in at m* = 100
+(small amplitude, possibly beating). That is a result, not a failure; t_s
+is then measured for whatever state is reached, or reported as not settled.
+**When:** after the overnight jobs (or in a free slot), 2 jobs max.

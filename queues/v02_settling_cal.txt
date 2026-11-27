@@ -1,0 +1,7 @@
+# Settling-time calibration (V02_VALIDATION_PLAN.md). Owner-approved.
+v02cal_m50_us5.0  --re 100 --D 20 --tstar 1500 --Ustar 5.0 --mstar 50
+v02cal_m50_us6.0  --re 100 --D 20 --tstar 1500 --Ustar 6.0 --mstar 50
+v02cal_m50_us7.0  --re 100 --D 20 --tstar 1500 --Ustar 7.0 --mstar 50
+v02cal_m100_us5.0  --re 100 --D 20 --tstar 3000 --Ustar 5.0 --mstar 100
+v02cal_m100_us6.0  --re 100 --D 20 --tstar 3000 --Ustar 6.0 --mstar 100
+v02cal_m100_us7.0  --re 100 --D 20 --tstar 3000 --Ustar 7.0 --mstar 100
