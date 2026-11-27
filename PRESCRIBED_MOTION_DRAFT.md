@@ -1,4 +1,4 @@
-# DRAFT (not adopted): prescribed-motion energy maps for the main study
+# Prescribed-motion energy maps for the main study (ADOPTED 2026-11-27; originally a draft)
 
 Status: ADOPTED by the owner 2026-11-27 as the main-study method (circle only
 until the square passes). Validation: V03_VALIDATION_PLAN.md. Originally a draft, 2026-11-26. Nothing here had been

@@ -165,3 +165,39 @@ per-step history alone reaches ≈ 200 MB per run at D60.
    v0.1.2 circle validation and grid study, the v0.2 sweep and its
    extensions, and the Option B squares: about **3.8 GB** (everything
    except the runs running tonight). Their results are all in git.
+
+## 6. Runtime for the owner's study scope (2026-11-27; for STUDY_PLAN, not final)
+Scope (owner): prescribed-motion maps on **D40**, pre-registered **D60 spot
+checks**, **Re 100 full maps + a reduced Re 200 map** (squares may not
+gallop below Re ≈ 159). Planning speed 120 MLUPS total; 250 t* per map point.
+
+| item | 4 shapes (circle, square, D-section, triangle) | 5 shapes (+ crescent) |
+|---|---|---|
+| Re 100 maps, 60 points per shape, D40 | 88 h | 110 h |
+| Re 200 reduced maps, 30 points per shape, D40 | 44 h | 55 h |
+| D60 spot checks: 6 per cornered shape at Re 100, 3 at Re 200; 2 + 2 for the circle | 39 h | 50 h |
+| Fixed-body runs for the quasi-steady model, 5 angles × 2 Re, D40, 350 t* | 21 h | 26 h |
+| Free-vibration confirmations, m* = 50, D40, 2 per shape at Re 100 (500–1650 t* each, from the measured m* = 50 settling times) | 6–19 h | 7–24 h |
+| Validation: v0.3 D20 (32 runs), Menon & Mittal U* 7.5 comparison (8 D40 points), Sohankar-domain test | 5 h | 5 h |
+| **Total** | **203–217 h** | **254–271 h** |
+| **+15% (today two jobs gave ≈ 105 MLUPS, not 120)** | **234–249 h** | **292–312 h** |
+
+Winter break ≈ 336 h of machine time if it runs non-stop. **4 shapes fit,
+with about 90 h left for reruns and extensions. 5 shapes leave only 25–45 h,
+which is not enough for one serious problem.** The circle work (validation,
+then the circle Re 100 map, 22 h) can start before the break, which moves
+about 30 h out of it.
+
+Assumptions and risks:
+- 60 points per shape assumes the draft's Mach limit (2πA*/U* ≤ 0.6) trims
+  the grid. **But the m* = 10 free response at U* = 5 has A* = 0.53, i.e.
+  2πA*/U* = 0.67, above that limit.** The limit would cut off part of the
+  real response, so it must be revisited after the v0.3 validation (which
+  includes A* up to 0.7 at U* = 5). Dropping the limit adds about 10 points
+  per shape (≈ 15 h for 4 shapes at Re 100).
+- Map points that need longer than 250 t* to settle (extended once to 400 t*)
+  add cost; the margin is meant for this.
+- Cornered shapes run only after the square passes (hard gate). If the
+  Sohankar-domain test fails, this table does not apply to them.
+- Disk: about 300 D40 runs without checkpoints ≈ 6 GB (fields + time
+  series), so the approved cleanup rule must be applied as the study goes.
