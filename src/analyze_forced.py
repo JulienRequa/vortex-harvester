@@ -27,6 +27,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from analyze_spring import fft_peak   # refined estimator (Amendment 1, V03 plan)
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(REPO, "figures")
 N_ANALYSIS_CYCLES = 20      # analyse the last 20 whole cycles
@@ -81,7 +83,10 @@ def analyse(name):
     x = cl[s] - cl[s].mean()
     spec = np.abs(np.fft.rfft(x * np.hanning(len(x))))
     fr = np.fft.rfftfreq(len(x), d=1 / spt)
-    f_dom = float(fr[np.argmax(spec[1:]) + 1])
+    f_dom = float(fr[np.argmax(spec[1:]) + 1])     # as coded before Amendment 1 (kept for the record)
+    # Amendment 1 (V03_VALIDATION_PLAN.md, 2026-11-27): frequency-based tests use the
+    # refined estimator: Hann window, 8x zero padding, parabolic peak refinement
+    f_dom_refined = float(fft_peak(t[s], cl[s]))
 
     out = dict(name=name, A_star=A, f_star=f, Ustar_forced=fo["Ustar"], D=cfg["D"], Re=cfg["Re"],
                shape=cfg["shape"], t_end=cfg["tstar_end"], cycles_total=n_cyc_total,
@@ -89,8 +94,10 @@ def analyse(name):
                Cl_v=Cl_v, Cl_y=Cl_y, E_star=np.pi * A * Cl_v, C_P=np.pi * f * A * Cl_v,
                Cd_mean=float(np.mean(cd[s])), Cl_mean=float(np.mean(cl[s])),
                Cl_rms=float(np.std(cl[s])),
-               frac_lift_not_at_forcing=frac_other, f_lift_dominant=f_dom,
-               f_lift_dominant_over_f=f_dom / f,
+               frac_lift_not_at_forcing=frac_other,
+               f_lift_dominant_plainFFT=f_dom, f_lift_dominant=f_dom_refined,
+               f_lift_estimator="refined (fft_peak), V03 Amendment 1",
+               f_lift_dominant_over_f=f_dom_refined / f,
                blocks_Clv_Cly=blocks, settled=settled)
     json.dump(out, open(os.path.join(FIG, f"{name}_forced.json"), "w"), indent=2)
 

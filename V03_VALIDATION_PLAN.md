@@ -103,3 +103,31 @@ with at most 2 jobs at once under caffeinate.
 - U* 5.0: |Cl_v|/|Cl_1| = 0.008 (limit 0.10); f_pred/f* − 1 = −0.01%
   (limit 2%).
 - U* 6.0: |Cl_v|/|Cl_1| = 0.009; f_pred/f* − 1 = 0.00%.
+
+## Amendment 1 — refined frequency estimator (owner decision; written 2026-11-27 11:34, before any further result)
+**Decision (owner):**
+- T1 FAIL as written stays on record.
+- The refined-estimator result (0.17130, −0.005% vs St) is reported next
+  to it, labelled "post hoc".
+- **Effective now, every frequency-based test uses the refined estimator**
+  (analyze_spring.fft_peak: Hann window, 8× zero padding, parabolic peak
+  refinement). That is the estimator the rest of the project already uses.
+
+**Code:** analyze_forced.py now writes:
+- f_lift_dominant = refined estimate, used for grading;
+- f_lift_dominant_plainFFT = the old value, kept for the record.
+No other analysis quantity changes.
+
+**Which tests this affects in this plan:** only T1 (its dominant lift
+frequency). T2 and T3 predict frequency from Cl_y, not from an FFT, so
+they are unaffected.
+
+**What had been seen when this was written** (stated for the record):
+- the T1 result;
+- T2 at U* 5.0 and 6.0.
+The T2 U* 7.0 run and 7 T3 runs had also finished (8 graded output files in
+all), but I had not opened their results. None of them uses the frequency
+estimator.
+
+**T1 regrading under this amendment** happens on its pre-registered
+extension to 400 t*, reported alongside the original FAIL.
