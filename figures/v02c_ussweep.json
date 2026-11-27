@@ -285,6 +285,14 @@
     ],
     "benchmark": "FAIL"
   },
+  "posthoc_optionA": {
+    "label": "post hoc, written after seeing results",
+    "onset": 4.75,
+    "end": 7.75,
+    "onset_in_band": true,
+    "end_in_band": true,
+    "isolated": []
+  },
   "original_amplitude_rule_section4": {
     "onset": 4.25,
     "end": 7.75,

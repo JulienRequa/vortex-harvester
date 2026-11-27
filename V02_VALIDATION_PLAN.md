@@ -243,3 +243,18 @@ Under the rule as written, 7.0–7.75 are "isolated" synchronised runs,
 separated from the main block only by the U* = 6.5 F1 misfire (lift
 dominant at exactly 3.000·f_y). Owner decision on the F1 fix pending; no
 re-grading under a changed rule has been adopted.
+
+## v0.2 coarse-sweep verdict (owner decision, recorded 2026-11-26 ~21:30)
+Three results, all kept on record:
+1. **Amendment 2 frequency rule, as written (pre-registered):** lock-in
+   4.75–6.0 → **FAIL** (end below 7.0). Stays on record.
+2. **Option A — post hoc, written after seeing results:** F1 relaxed to
+   "lift's dominant frequency is a whole-number multiple of f_y within 2%"
+   (reason: with ζ = 0 the lift component at f_y vanishes when f_y ≈ f_n,
+   so its 3rd harmonic dominates; seen at U* = 6.5). Result: m* = 10
+   lock-in **4.75–7.75** (both ends inside the bands); m* = 20: 5.0–7.5.
+   Reported for information; it does NOT grade the benchmark.
+3. **Original pre-registered amplitude rule (Section 4) — this grades the
+   v0.2 validation:** onset 4.25, end 7.75 → **v0.2 coarse benchmark PASS.**
+Amplitude statements (peak A*) still wait for the D = 30 confirmation runs
+at U* = 4.75, 6.0, 7.75 (Amendment 2, Change 2).

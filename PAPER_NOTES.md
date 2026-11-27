@@ -152,3 +152,15 @@ sensitive at these resolutions. Small-angle mean lift at Re 200 rises
 steeply 0→2° then flattens (fails the smoothness test); Sohankar report a
 separation-point switch for α < 6° at Re 150-200, which may make this
 physical (not yet verified). D30 not adopted; D40 is the power grid.
+
+### 2.4 v0.2 VIV validation (circle, Re 100, m* = 2m/(ρD²) = 10, ζ = 0, coarse D20)
+Benchmark Menon & Mittal 2021 (lock-in ends between U* 7.5 and 8.0) and
+Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).
+- Pre-registered amplitude rule (graded): lock-in 4.25–7.75 → PASS.
+- Pre-registered frequency rule (Amendment 2): 4.75–6.0 → FAIL, because at
+  U* = 6.5 (f_y ≈ f_n) the lift's 3rd harmonic dominates (lift fundamental
+  ∝ m(ω_n² − ω²)y → 0 with ζ = 0), breaking the "same dominant frequency" test.
+- Post hoc, written after seeing results: harmonic-tolerant frequency rule
+  → 4.75–7.75.
+Coarse peak A* = 0.54 at U* = 4.75 (D30 confirmation pending). m* = 20
+sensitivity: lock-in 5.0–7.5 (amplitude rule).

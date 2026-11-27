@@ -113,6 +113,13 @@ def analyse(name):
     near_res = abs(fn - f_st0) / f_st0 < NEAR_RES_TOL
     F2 = abs(f_y - fn) < abs(f_y - f_st0)
     synced = bool(F1 and (F2 or near_res))
+    # POST HOC (Option A, written after seeing results, owner-approved): F1 relaxed to
+    # "lift's dominant frequency is a whole-number multiple of f_y (within 2%)", because with
+    # zeta = 0 the lift component at f_y vanishes when f_y ~ f_n and a harmonic dominates.
+    mult = f_cl / f_y
+    nmult = max(1, round(mult))
+    F1_posthoc = abs(mult - nmult) / nmult < SAME_FREQ_TOL
+    synced_posthoc = bool(F1_posthoc and (F2 or near_res))
 
     res = dict(name=name, Ustar=Ustar, mstar=s["mstar"], zeta=s["zeta"], D=D,
                Re=cfg["Re"], collision=cfg.get("collision"), t_end=float(t[-1]),
@@ -123,7 +130,8 @@ def analyse(name):
                Cp=Cp, Cd_mean=float(ts["Cd"][w].mean()), Cl_rms=float(clw.std()),
                large_amplitude_branch=bool(locked),
                f_y_over_fSt0=float(f_y / f_st0), F1=bool(F1), F2=bool(F2), near_resonance=bool(near_res),
-               synchronised=synced)
+               synchronised=synced, lift_over_motion_freq=float(mult),
+               F1_posthoc=bool(F1_posthoc), synchronised_posthoc_optionA=synced_posthoc)
 
     fig, ax = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
     ax[0].plot(t, y, lw=0.7)
@@ -179,6 +187,26 @@ def sweep(prefix):
     else:
         fq["benchmark"] = "FAIL (no synchronised run)"
     out["frequency_rule_amendment2"] = fq
+    # ---- POST HOC Option A (written after seeing results) ----
+    sp = np.array([r["synchronised_posthoc_optionA"] for r in rs])
+    blocks, j = [], 0
+    while j < len(rs):
+        if sp[j]:
+            k = j
+            while k + 1 < len(rs) and sp[k + 1]:
+                k += 1
+            blocks.append((j, k))
+            j = k + 1
+        else:
+            j += 1
+    pa = dict(label="post hoc, written after seeing results")
+    if blocks:
+        i0, i1 = max(blocks, key=lambda b: (b[1] - b[0], -b[0]))
+        pa.update(onset=float(U[i0]), end=float(U[i1]),
+                  onset_in_band=bool(ONSET_BAND[0] <= U[i0] <= ONSET_BAND[1]),
+                  end_in_band=bool(END_BAND[0] <= U[i1] <= END_BAND[1]),
+                  isolated=[float(u) for j, u in enumerate(U) if sp[j] and not (i0 <= j <= i1)])
+    out["posthoc_optionA"] = pa
     # ---- original amplitude rule (Section 4), kept visible ----
     on = np.array([r["large_amplitude_branch"] for r in rs])
     orig = dict()

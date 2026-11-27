@@ -29,5 +29,8 @@
   "F1": false,
   "F2": true,
   "near_resonance": false,
-  "synchronised": false
+  "synchronised": false,
+  "lift_over_motion_freq": 3.000000014880564,
+  "F1_posthoc": true,
+  "synchronised_posthoc_optionA": true
 }

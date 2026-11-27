@@ -115,6 +115,14 @@
     "isolated": [],
     "benchmark": "PASS"
   },
+  "posthoc_optionA": {
+    "label": "post hoc, written after seeing results",
+    "onset": 5.0,
+    "end": 7.5,
+    "onset_in_band": true,
+    "end_in_band": true,
+    "isolated": []
+  },
   "original_amplitude_rule_section4": {
     "onset": 5.0,
     "end": 7.5,
