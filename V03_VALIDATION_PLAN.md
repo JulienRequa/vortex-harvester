@@ -131,3 +131,12 @@ estimator.
 
 **T1 regrading under this amendment** happens on its pre-registered
 extension to 400 t*, reported alongside the original FAIL.
+
+**T1 after the pre-registered extension to 400 t* (graded 2026-11-27 12:10, under Amendment 1):**
+- Refined dominant lift frequency 0.17130 (−0.005% vs St0).
+- Mean Cd 1.4192 (+0.01%).
+- → **PASS under Amendment 1.** Reported next to the original **FAIL as
+  written** (plain FFT 0.16875, −1.5%), which stays on record.
+- Still "not settled". This is expected: per RULE_AUDIT.md finding 2, the
+  forced-run settling test cannot pass when the wake is not locked to the
+  forcing, as at A* = 0.01.

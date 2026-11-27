@@ -1,0 +1,5 @@
+# Third runner slot (2026-11-27 ~12:10): part of the U* 7.0 block, done before the main queue reaches it
+fm20_U7.0_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 6.956038
+fm20_U7.0_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 6.956038
+fm20_U7.0_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 6.956038
+fm20_U7.0_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 6.956038
