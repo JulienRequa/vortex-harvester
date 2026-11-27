@@ -620,3 +620,11 @@ checkpoint at 500 t*). Settling calibration still running.
 ## 2026-11-27 08:05 — D30 U* 7.75 extension done
 800 t*: A* 0.181, energy PASS, synchronised, still not settled (blocks
 0.188/0.184/0.181, slowly decaying). Reported as not settled per Section 4.
+
+## 2026-11-27 09:20–09:45 — Owner decisions; push; cleanup; new code
+- Pushed main (9521942..5240772). Before the push I checked tracked files and commit emails for personal info: only the allowed README author line and the GitHub noreply address.
+- Checkpoint cleanup (owner-approved rule: finished + graded + committed + not marked for extension/restart): 74 checkpoint.npz deleted, list in cleanup_2026-11-27_deleted_checkpoints.txt. runs/ 5.6 → 1.4 GB; disk 7 → 19 GB free. Kept: all time series, fields, configs, logs; checkpoints of diagnostic/test runs (not graded) and of the running calibration.
+- Solver: opt-in convective outlet (`--outlet convective`) and forced mode (`--forced-A`, `--forced-Ustar`, `--forced-ramp`). Default path: a 20 t* rerun of v012_re100_D20 matches the original to 1e-12.
+- Mistake caught: I edited src/run_queue_v2.sh while two queues were running it (bash reads scripts as it goes, so this can break running jobs). Restored it from git within seconds; the change went into a new src/run_queue_v3.sh instead.
+- Sohankar-domain test pre-registered (VALIDATION_PLAN.md) and started 09:27.
+- Prescribed motion adopted; V03_VALIDATION_PLAN.md pre-registered; analyze_forced.py written; queue queues/v03_validation.txt (32 runs) waits for a free slot.

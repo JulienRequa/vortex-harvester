@@ -1,6 +1,7 @@
 # DRAFT (not adopted): prescribed-motion energy maps for the main study
 
-Status: draft for the owner's decision, 2026-11-26. Nothing here has been
+Status: ADOPTED by the owner 2026-11-27 as the main-study method (circle only
+until the square passes). Validation: V03_VALIDATION_PLAN.md. Originally a draft, 2026-11-26. Nothing here had been
 coded or run. It feeds STUDY_PLAN.
 
 ## 1. Idea in plain words

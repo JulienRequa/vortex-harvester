@@ -1,0 +1,34 @@
+# v0.3 validation (V03_VALIDATION_PLAN.md, pre-registered 2026-11-27). Circle, Re 100, D20, 250 t*
+# forcing frequency is given as U*_forced = 1/f*
+fm20_A0.01_U8  --re 100 --D 20 --tstar 250 --forced-A 0.01 --forced-Ustar 8
+fm20_rep_U5.0  --re 100 --D 20 --tstar 250 --forced-A 0.5324 --forced-Ustar 5.179737
+fm20_rep_U6.0  --re 100 --D 20 --tstar 250 --forced-A 0.4675 --forced-Ustar 6.056935
+fm20_rep_U7.0  --re 100 --D 20 --tstar 250 --forced-A 0.3413 --forced-Ustar 6.956038
+fm20_U5.0_A0.1  --re 100 --D 20 --tstar 250 --forced-A 0.1 --forced-Ustar 5.179737
+fm20_U5.0_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 5.179737
+fm20_U5.0_A0.3  --re 100 --D 20 --tstar 250 --forced-A 0.3 --forced-Ustar 5.179737
+fm20_U5.0_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 5.179737
+fm20_U5.0_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 5.179737
+fm20_U5.0_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 5.179737
+fm20_U5.0_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 5.179737
+fm20_U6.0_A0.1  --re 100 --D 20 --tstar 250 --forced-A 0.1 --forced-Ustar 6.056935
+fm20_U6.0_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 6.056935
+fm20_U6.0_A0.3  --re 100 --D 20 --tstar 250 --forced-A 0.3 --forced-Ustar 6.056935
+fm20_U6.0_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 6.056935
+fm20_U6.0_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 6.056935
+fm20_U6.0_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 6.056935
+fm20_U6.0_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 6.056935
+fm20_U7.0_A0.1  --re 100 --D 20 --tstar 250 --forced-A 0.1 --forced-Ustar 6.956038
+fm20_U7.0_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 6.956038
+fm20_U7.0_A0.3  --re 100 --D 20 --tstar 250 --forced-A 0.3 --forced-Ustar 6.956038
+fm20_U7.0_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 6.956038
+fm20_U7.0_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 6.956038
+fm20_U7.0_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 6.956038
+fm20_U7.0_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 6.956038
+fm20_U7.5_A0.1  --re 100 --D 20 --tstar 250 --forced-A 0.1 --forced-Ustar 7.424456
+fm20_U7.5_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 7.424456
+fm20_U7.5_A0.3  --re 100 --D 20 --tstar 250 --forced-A 0.3 --forced-Ustar 7.424456
+fm20_U7.5_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 7.424456
+fm20_U7.5_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 7.424456
+fm20_U7.5_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 7.424456
+fm20_U7.5_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 7.424456
