@@ -2,6 +2,12 @@
 Run a body in uniform flow and record the forces on it: either FIXED, or
 SPRING-MOUNTED and free to move transversely (v0.2, give --Ustar).
 
+FORCED mode (prescribed motion, 2026-11-27; give --forced-A and
+--forced-Ustar): the body is moved up and down as a sine wave that we choose,
+y/D = A* r(t) sin(2 pi f* t*), with f* = 1/U*_forced and r(t) a smooth
+ramp from 0 to 1 over the first --forced-ramp cycles. Used for energy maps
+(PRESCRIBED_MOTION_DRAFT.md, adopted by the owner 2026-11-27).
+
 Spring mode uses the moving reference frame (V02_VALIDATION_PLAN.md): the grid
 travels with the body, so the body never moves on the grid. Instead the
 oncoming stream is (U, -v) and the fluid feels a fictitious force -a.
@@ -58,7 +64,12 @@ def build_config(args):
             Ustar=args.Ustar, mstar=args.mstar, zeta=args.zeta,
             mstar_definition="m* = 2m/(rho D^2), Menon & Mittal 2021 Eq. 2.3",
             frame="moving reference frame, transverse only"),
+        forced=None if args.forced_A is None else dict(
+            A_star=args.forced_A, Ustar=args.forced_Ustar,
+            f_star=1.0 / args.forced_Ustar, ramp_cycles=args.forced_ramp,
+            motion="y/D = A* r(t) sin(2 pi f* t*), r: 0.5(1-cos) ramp, then 1"),
         topbottom=args.topbottom,
+        outlet=args.outlet,
         bounceback=args.bounceback,
         collision=args.collision,
         # open top/bottom always come with absorbing layers there (v0.1.1 plan)
@@ -108,13 +119,32 @@ def sponge_field(cfg):
     return sp["max"] * depth**2
 
 
-def save_checkpoint(path, f, n_done, fx, fy, wall, body=None):
+def forced_motion(t, A_lat, omega, t_ramp):
+    """Prescribed position, velocity, acceleration (lattice units) at time t
+    (in steps). y = A r(t) sin(omega t); r ramps smoothly from 0 to 1 as
+    0.5 (1 - cos(pi t / t_ramp)) so the body starts at rest without a jolt.
+    v and a are the exact time derivatives (product rule)."""
+    sn, cs = np.sin(omega * t), np.cos(omega * t)
+    if t < t_ramp:
+        k = np.pi / t_ramp
+        r, r1, r2 = 0.5 * (1 - np.cos(k * t)), 0.5 * k * np.sin(k * t), 0.5 * k * k * np.cos(k * t)
+    else:
+        r, r1, r2 = 1.0, 0.0, 0.0
+    y = A_lat * r * sn
+    v = A_lat * (r1 * sn + r * omega * cs)
+    a = A_lat * (r2 * sn + 2 * r1 * omega * cs - r * omega * omega * sn)
+    return y, v, a
+
+
+def save_checkpoint(path, f, n_done, fx, fy, wall, body=None, obuf=None):
     """Write atomically (temp file + rename) so a crash never leaves a broken checkpoint.
     body = (ys, vs, as_) history arrays of the spring-mounted body, if any."""
     tmp = path + ".tmp.npz"
     extra = {}
     if body is not None:
         extra = dict(ys=body[0][:n_done], vs=body[1][:n_done], as_=body[2][:n_done])
+    if obuf is not None:
+        extra["obuf"] = obuf
     np.savez(tmp, f=f, n_done=n_done, fx=fx[:n_done], fy=fy[:n_done], wall=wall, **extra)
     os.replace(tmp, path)
 
@@ -149,7 +179,17 @@ def main():
                     help="spring-mounted (v0.2): reduced velocity U/(f_n D); omit for a fixed body")
     ap.add_argument("--mstar", type=float, default=10.0, help="mass ratio m* = 2m/(rho D^2) (Menon & Mittal 2021)")
     ap.add_argument("--zeta", type=float, default=0.0, help="damping ratio c/(2 sqrt(k m))")
+    ap.add_argument("--outlet", choices=["zerograd", "convective"], default="zerograd",
+                    help="outflow condition; convective was added for the Sohankar-domain test")
+    ap.add_argument("--forced-A", type=float, default=None,
+                    help="prescribed-motion amplitude A* = A/D (forced mode)")
+    ap.add_argument("--forced-Ustar", type=float, default=None,
+                    help="prescribed-motion frequency given as U* = 1/f*, f* = f D / U")
+    ap.add_argument("--forced-ramp", type=float, default=3.0,
+                    help="cycles over which the amplitude ramps up smoothly")
     args = ap.parse_args()
+    if args.forced_A is not None and (args.forced_Ustar is None or args.Ustar is not None):
+        raise SystemExit("forced mode needs --forced-Ustar and cannot be combined with --Ustar")
 
     run_dir = os.path.join(REPO, "runs", args.name)
     os.makedirs(run_dir, exist_ok=True)
@@ -188,7 +228,13 @@ def main():
     fy = np.zeros(n_steps)
     spring = cfg["spring"]
     ys, vs, as_ = np.zeros(n_steps), np.zeros(n_steps), np.zeros(n_steps)
-    body = (ys, vs, as_) if spring else None
+    forced = cfg["forced"]
+    moving = bool(spring or forced)
+    body = (ys, vs, as_) if moving else None
+    if forced:
+        A_lat = forced["A_star"] * cfg["D"]
+        omega_f = 2 * np.pi * forced["f_star"] * cfg["U"] / cfg["D"]   # rad per step
+        t_ramp = forced["ramp_cycles"] * 2 * np.pi / omega_f
     ybody = vbody = abody = 0.0           # body starts at rest at y = 0
     if spring:
         m_s, k_s, c_s = structure.parameters(spring["mstar"], spring["Ustar"], spring["zeta"],
@@ -204,15 +250,17 @@ def main():
         n_done = min(int(d["n_done"]), n_steps)
         fx[:n_done] = d["fx"][:n_done]
         fy[:n_done] = d["fy"][:n_done]
-        if spring and n_done > 0:
+        if moving and n_done > 0:
             ys[:n_done], vs[:n_done], as_[:n_done] = d["ys"][:n_done], d["vs"][:n_done], d["as_"][:n_done]
             ybody, vbody, abody = ys[n_done - 1], vs[n_done - 1], as_[n_done - 1]
         wall_before = float(d["wall"])
+        obuf_saved = d["obuf"].copy() if "obuf" in d.files else None
         msg = f"RESUMED from checkpoint at step {n_done}"
     else:
         f = initial_state(cfg, solid)
         n_done = 0
         wall_before = 0.0
+        obuf_saved = None
         msg = "STARTED fresh"
 
     log = open(log_path, "a")
@@ -228,6 +276,10 @@ def main():
     f2 = f.copy()
     sponge = sponge_field(cfg)
     tb_mode = {"freeslip": 0, "periodic": 1, "open": 2}[cfg["topbottom"]]
+    outlet_mode = {"zerograd": 0, "convective": 1}[cfg["outlet"]]
+    # virtual column beyond the outlet (convective outflow only); starts as a
+    # copy of the last real column
+    obuf = obuf_saved if obuf_saved is not None else f[:, :, -1].copy()
     interp = cfg["bounceback"] == "interp"
     omega = 1.0 / cfg["tau"]
     if cfg["collision"] == "trt":
@@ -248,7 +300,12 @@ def main():
 
     # Compile the kernel once before timing (first call triggers Numba).
     t_c = time.time()
-    lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, -vbody, -abody, fxr, fyr, tb_mode, sponge)
+    if forced and n_done == 0:
+        ybody, vbody, abody = forced_motion(0.0, A_lat, omega_f, t_ramp)
+    elif forced:
+        ybody, vbody, abody = forced_motion(float(n_done), A_lat, omega_f, t_ramp)
+    lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, -vbody, -abody, fxr, fyr, tb_mode, sponge,
+             outlet_mode, obuf.copy())
     say(f"Numba kernel ready ({time.time() - t_c:.1f} s incl. compile); "
         "the warm-up step is not counted in the results")
 
@@ -258,8 +315,10 @@ def main():
     while n_done < n_steps:
         # In the body's frame the stream arrives at (U, -v) and every fluid
         # node feels the fictitious force -a (both 0 for a fixed body).
+        if outlet_mode == 1:
+            lbm.update_convective_outlet(obuf, f, U)
         lbm.step(f, f2, solid, qlink, interp, omega, omega_m, U, -vbody, -abody,
-                 fxr, fyr, tb_mode, sponge)
+                 fxr, fyr, tb_mode, sponge, outlet_mode, obuf)
         f, f2 = f2, f                        # swap buffers: output becomes input
         fx[n_done] = fxr.sum()
         fy[n_done] = fyr.sum()
@@ -267,6 +326,11 @@ def main():
             # move the body one step under this step's lift force
             ybody, vbody, abody = structure.newmark_step(ybody, vbody, abody, fy[n_done],
                                                          m_s, c_s, k_s)
+            ys[n_done], vs[n_done], as_[n_done] = ybody, vbody, abody
+        elif forced:
+            # same bookkeeping as spring mode: store the state at the END of
+            # this step, which is what the next step uses
+            ybody, vbody, abody = forced_motion(float(n_done + 1), A_lat, omega_f, t_ramp)
             ys[n_done], vs[n_done], as_[n_done] = ybody, vbody, abody
         n_done += 1
 
@@ -281,25 +345,27 @@ def main():
             ma_max = np.sqrt(ux**2 + uy**2)[fluid].max() * np.sqrt(3)
             if not np.isfinite(mass):
                 say("NaN detected: simulation blew up. Stopping.")
-                save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + elapsed, body)
+                save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + elapsed, body,
+                                obuf if outlet_mode == 1 else None)
                 raise SystemExit(1)
             say(f"step {n_done}/{n_steps}  t*={n_done / cfg['steps_per_tstar']:.1f}  "
                 f"Cd={fx[n_done - 1] / norm:.4f}  Cl={fy[n_done - 1] / norm:+.4f}  "
                 f"maxMa={ma_max:.3f}  mass/mass0-1={mass / mass0 - 1:+.2e}  "
-                + (f"y/D={ybody / cfg['D']:+.4f}  " if spring else "") +
+                + (f"y/D={ybody / cfg['D']:+.4f}  " if moving else "") +
                 f"{mlups:.1f} MLUPS  ETA {eta / 60:.1f} min")
 
         if n_done % cfg["checkpoint_every"] == 0:
-            save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + time.time() - t0, body)
+            save_checkpoint(ckpt, f, n_done, fx, fy, wall_before + time.time() - t0, body,
+                            obuf if outlet_mode == 1 else None)
 
     wall = wall_before + (time.time() - t0)
-    save_checkpoint(ckpt, f, n_done, fx, fy, wall, body)
+    save_checkpoint(ckpt, f, n_done, fx, fy, wall, body, obuf if outlet_mode == 1 else None)
 
     # ---- final outputs ----
     t_star = np.arange(1, n_steps + 1) / cfg["steps_per_tstar"]
     np.savez(os.path.join(run_dir, "timeseries.npz"),
              t_star=t_star, Cd=fx / norm, Cl=fy / norm,
-             **(dict(y_D=ys / cfg["D"], v_U=vs / U, a=as_) if spring else {}))
+             **(dict(y_D=ys / cfg["D"], v_U=vs / U, a=as_) if moving else {}))
     rho, ux, uy = lbm.macroscopic(f)
     ux[solid] = 0.0
     uy[solid] = 0.0

@@ -33,6 +33,7 @@ BOUNDARIES (see VALIDATION_PLAN.md section 4 for the reasons)
                step()). Without the sponge, vortices leaving the domain made
                pressure pulses that echoed around the channel and ruined the
                forces (DEVLOG 2026-11-25, run re100_D20_v1).
+               Option (2026-11-27): convective outflow (outlet_mode 1).
   top/bottom : v0.1: free-slip (mirror reflection: vertical velocity flips
                sign, horizontal kept, no wall friction). v0.1.1: open far
                field (incoming populations = free stream) + absorbing layers.
@@ -99,7 +100,7 @@ def equilibrium(rho, ux, uy):
 
 @njit(parallel=True, fastmath=True, cache=True)
 def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
-         gy, fx_rows, fy_rows, tb_mode, sponge):
+         gy, fx_rows, fy_rows, tb_mode, sponge, outlet_mode, obuf):
     """
     Advance the flow by ONE time step (stream + collide), in place into f_out.
 
@@ -136,6 +137,14 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
               fraction sponge[y, x] of the way towards the free-stream
               equilibrium every step. This soaks up pressure (sound) waves so
               they cannot bounce around the domain.
+    outlet_mode : 0 = zero-gradient outflow (copy the last column; default,
+              all runs up to v0.2). 1 = CONVECTIVE outflow (added
+              2026-11-27 for the Sohankar-domain test): the populations that
+              would come from a virtual column just beyond the outlet are
+              taken from obuf, which update_convective_outlet() advances
+              with the convective equation df/dt + Uc df/dx = 0.
+    obuf    : (9, ny) populations of that virtual column (outlet_mode 1 only;
+              pass any (9, ny) array otherwise).
 
     The rows (y) are processed in parallel on all CPU cores (prange).
     """
@@ -183,6 +192,10 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
                 # Right edge: outflow. No node beyond it, so reuse this column
                 # (zero-gradient: "the flow keeps doing what it was doing").
                 if xs >= nx:
+                    if outlet_mode == 1:
+                        # convective outflow: read the virtual column
+                        fl[i] = obuf[j, ys]
+                        continue
                     xs = np.int64(nx - 1)
 
                 # Left edge: unknown populations, filled in by Zou-He below.
@@ -285,6 +298,24 @@ def step(f_in, f_out, solid, qlink, interp, omega, omega_m, ux_inf, uy_inf,
 
         fx_rows[y] = fx_acc
         fy_rows[y] = fy_acc
+
+
+@njit(cache=True)
+def update_convective_outlet(obuf, f_in, uc):
+    """
+    Advance the virtual column beyond the outlet by one step with the
+    convective outflow condition (Sohankar et al. 1998 use it at their outlet):
+        df/dt + Uc df/dx = 0,  discretised implicitly and upwind:
+        f_N(new) = (f_N(old) + Uc * f_{N-1}(new)) / (1 + Uc)
+    where N is the virtual column and N-1 the last real column (its current
+    post-collision populations, f_in[:, :, nx-1]). Uc = convection speed in
+    lattice units (cells per step); here the free-stream speed U.
+    Called once per step, BEFORE step(), so the kernel reads a finished obuf.
+    """
+    nx = f_in.shape[2]
+    for i in range(9):
+        for y in range(f_in.shape[1]):
+            obuf[i, y] = (obuf[i, y] + uc * f_in[i, y, nx - 1]) / (1.0 + uc)
 
 
 def macroscopic(f):

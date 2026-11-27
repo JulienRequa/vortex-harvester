@@ -650,6 +650,54 @@ Observation (not part of the rule): at Re 200 the shift effect on rms Cl
 fell 33.6% → 15.6% → 8.2% (D20 → D40 → D60), while St stayed about +5.5%
 above the reference at D40 and D60.
 
+## Sohankar-domain test — pre-registered 2026-11-27, BEFORE any run below
+Owner decision after the D60 FAIL. Question: is the square's mismatch with
+Sohankar et al. (1998) caused by our DOMAIN (open top/bottom, long outlet
+with an absorbing layer) or by our CORNER TREATMENT (interpolated
+bounce-back on sharp corners)? Rerun the square in their domain.
+
+**Setup ("their domain", method otherwise v0.1.2: TRT, interpolated
+bounce-back, D = 40, 350 t*, same start-up perturbation, same analysis code
+and window as the square follow-up):**
+- top/bottom: frictionless (free-slip) walls, channel height H = 20d
+  (`--topbottom freeslip`; blockage 5%, as theirs);
+- inlet 10d upstream of the front face (body centre 10.5d from the inlet,
+  `--xc 10.5`);
+- outlet 10d downstream of the rear face (`--lx 21`), with a CONVECTIVE
+  outflow condition (new option `--outlet convective`, convection speed =
+  free-stream U) and NO outlet absorbing layer (`--sponge inlet`).
+Runs (2, unshifted, 0°): `sqS_re200_D40_a0`, `sqS_re100_D40_a0`.
+
+**Differences that remain (stated, not corrected for):**
+- We keep the 3D inlet absorbing layer, which v0.1.1 Amendment 2 found
+  necessary for inlet stability; Sohankar have none.
+- Lattice Boltzmann is weakly compressible (Mach 0.14); their solver is
+  incompressible.
+- Our convective condition acts on the LBM populations; theirs acts on the
+  velocity. Same equation, different variables.
+- I read their outlet distance as measured from the rear face (as the inlet
+  distance is from the front face). If it is measured from the centre, our
+  outlet is 0.5d longer.
+
+**Code check before the runs (done 2026-11-27 09:27):** the solver change
+leaves the default path unchanged: a 20 t* rerun of v012_re100_D20 matches
+the original time series to 1e-12 (rounding level).
+
+**Grading (same tolerances: St within 5%, mean Cd within 10%, rms Cl
+within 25% of the Sohankar finest-grid values in Section A):**
+- **PASS** = BOTH Re 200 and Re 100 pass all three. Then the corner
+  treatment is validated, the gap in our own domain is attributed to the
+  domain differences and documented, and cornered shapes may proceed in OUR
+  domain (the same for every shape). Hard gate lifted.
+- **FAIL** = either Re fails any of the three. Then the corner treatment is
+  treated as the problem: STOP and give the owner options. Hard gate stays.
+- **Not completed** (run blows up, or its time series is unusable, e.g.
+  pressure waves reflected from the new outlet visibly contaminate the
+  lift): counts as neither; report it and give options. The setup is NOT
+  changed and rerun without the owner's OK.
+Also reported, not graded: the change in St, Cd and rms Cl from our domain
+(sqT_re200/100_D40_a0) to theirs.
+
 ## HARD GATE (owner, 2026-11-26)
 **No main-study runs on any sharp-cornered shape (square, triangle,
 D-section, crescent) until the square passes the Sohankar benchmark.** If
