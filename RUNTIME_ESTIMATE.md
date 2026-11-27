@@ -212,7 +212,7 @@ Measured settling times at D20, ζ = 0 (V02_VALIDATION_PLAN.md):
 Scaling: b ≈ 1.0 deep in lock-in, ≈ 1.3 near the end of lock-in. The §2
 "∝ m*" guess was right deep in lock-in and optimistic near the edges.
 Extrapolated to m* 200 with the measured b: about 1 100 t* deep in lock-in,
-and about 6 400 t* near the end. Free vibration at air-like m* therefore
+and about 6 700 t* near the end. Free vibration at air-like m* therefore
 stays unaffordable for maps. This supports the prescribed-motion choice.
 
 Free-vibration confirmations at m* = 50 (RUNTIME_ESTIMATE §6) used

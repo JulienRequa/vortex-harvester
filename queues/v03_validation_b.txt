@@ -1,0 +1,8 @@
+# Second runner for the v0.3 validation (same runs as the U* 7.5 block of v03_validation.txt; started in the free slot 2026-11-27 ~11:10)
+fm20_U7.5_A0.1  --re 100 --D 20 --tstar 250 --forced-A 0.1 --forced-Ustar 7.424456
+fm20_U7.5_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 7.424456
+fm20_U7.5_A0.3  --re 100 --D 20 --tstar 250 --forced-A 0.3 --forced-Ustar 7.424456
+fm20_U7.5_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 7.424456
+fm20_U7.5_A0.5  --re 100 --D 20 --tstar 250 --forced-A 0.5 --forced-Ustar 7.424456
+fm20_U7.5_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 7.424456
+fm20_U7.5_A0.7  --re 100 --D 20 --tstar 250 --forced-A 0.7 --forced-Ustar 7.424456
