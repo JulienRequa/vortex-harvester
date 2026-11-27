@@ -124,3 +124,44 @@ reruns).
 
 **Hard gate reminder:** no main-study runs on any sharp-cornered shape
 until the square passes the Sohankar benchmark (VALIDATION_PLAN.md).
+
+## 5. Disk usage (measured 2026-11-26 ~22:45) and a proposed cleanup policy
+
+**Now:** `runs/` = 4.5 GB (85 runs). The whole disk is **96% full, 9.1 GB
+free** (most of it used by other things on the computer, not this project).
+- checkpoint.npz: 82 files, **4.06 GB** (90% of runs/). A checkpoint holds
+  the full flow state in float64 (9 numbers per cell) plus the force
+  history: D20 ≈ 28 MB, D40 ≈ 95 MB, D60 ≈ 212 MB.
+- fields.npz (final snapshot, float32): 0.40 GB in total (D60 ≈ 22 MB).
+- timeseries.npz: 0.33 GB in total (≈ 4–6 MB per run).
+- Largest files: the three D60 checkpoints (212, 212, 208 MB), then the
+  D40 checkpoints (95 MB each, 12 of them).
+- figures/ 17 MB, .git 19 MB.
+
+**Tonight adds** about 1.3 GB (4 D60 squares ≈ 0.95 GB, 3 D30 runs ≈ 0.2 GB,
+calibration ≈ 0.2 GB), leaving about 7.5 GB free.
+
+**Projected for the main study** (prescribed-motion scenario, Re 100: about
+310 D40 runs, 64 D60 runs and 32 D20 runs, including the quasi-steady
+fixed-body runs):
+- keep everything: ≈ **50 GB**, which does not fit;
+- keep everything except checkpoints: ≈ **7 GB**, which barely fits;
+- plus float32 time series and fields saved only for chosen runs: ≈ **2–3 GB**.
+Long free-vibration runs (thousands of t*) would also need their time
+series thinned (e.g. 50 samples per t* instead of every step), because the
+per-step history alone reaches ≈ 200 MB per run at D60.
+
+**Proposed policy (not applied; nothing is deleted without the owner's OK):**
+1. A run's checkpoint is deleted once (a) the run is finished, (b) its
+   analysis JSON and figures are committed, and (c) it is not marked as
+   needed for an extension or as a restart seed. Keep: timeseries.npz,
+   fields.npz, config.json, run_info.json, progress.log, *.out.
+2. Restart seeds (e.g. a settled free-vibration state to start a
+   neighbouring U* from) are listed explicitly in DEVLOG and kept.
+3. Future code changes (not made yet): save time series in float32 and
+   thinned for long runs; an option to skip fields.npz.
+4. Current candidates for the first cleanup: checkpoints of all graded runs
+   from v0.1, v0.1.1 (incl. free-slip set B), the v0.1.1 squares, the
+   v0.1.2 circle validation and grid study, the v0.2 sweep and its
+   extensions, and the Option B squares: about **3.8 GB** (everything
+   except the runs running tonight). Their results are all in git.
