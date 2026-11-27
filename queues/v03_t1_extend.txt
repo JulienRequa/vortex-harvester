@@ -1,0 +1,2 @@
+# V03 Section 1: T1 not settled at 250 t*, extended once to 400 t* (resume from checkpoint)
+fm20_A0.01_U8  --re 100 --D 20 --tstar 400 --forced-A 0.01 --forced-Ustar 8
