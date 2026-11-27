@@ -616,3 +616,7 @@ effect 2.3%. D60 does not fix it (VALIDATION_PLAN.md). Hard gate holds: no
 cornered-shape runs; options to the owner. Free slot used for the
 pre-registered D30 U* 7.75 extension to 800 t* (circle; resumed from the
 checkpoint at 500 t*). Settling calibration still running.
+
+## 2026-11-27 08:05 — D30 U* 7.75 extension done
+800 t*: A* 0.181, energy PASS, synchronised, still not settled (blocks
+0.188/0.184/0.181, slowly decaying). Reported as not settled per Section 4.

@@ -302,3 +302,10 @@ is then measured for whatever state is reached, or reported as not settled.
 Peak amplitude A* ≈ 0.54–0.55 at U* = 4.75 is confirmed on D30 (still
 "unconfirmed" against the literature, as Section 3 says). U* = 7.75 is not
 settled at 500 t*; per Section 4 it is extended to 800 t* when a slot frees.
+
+**U* = 7.75 after the 800 t* extension (2026-11-27 08:03):** A* 0.181
+(D20 at 800 t*: 0.172, +5%), f_y/f_n 1.009, synchronised (F1, F2), energy
+check PASS (0.019). Still **NOT settled**: last block amplitudes
+0.188 / 0.184 / 0.181, slowly decaying (spread 3.7%, rule 2%). Reported as
+"not settled" per Section 4; no further extension. The lock-in end is at
+U* ≈ 7.75 on both grids, with a small, slowly decaying amplitude there.
