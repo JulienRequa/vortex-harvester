@@ -641,7 +641,7 @@ Owner: shapes = circle, square, D-section, crescent (triangle dropped). Recorded
 ## 2026-11-27 11:10 — Settling calibration graded
 Linear-scaling rule FAILS (U* 5: b = 2.1, because the body leaves lock-in at m* ≥ 50); b = 0.98 (U* 6), 1.27 (U* 7). Amplitude unchanged with m* where locked in. Energy check FAIL at U* 7 for m* ≥ 20 (flagged). RUNTIME_ESTIMATE §7 updated. Only the v0.3 validation queue is running (1 job).
 
-## 2026-11-27 11:35–12:00 — V03 Amendment 1; v0.3 grader; rule audit
+## 2026-11-27 11:34–11:41 — V03 Amendment 1; v0.3 grader; rule audit
 - V03 Amendment 1 committed 11:34:14 (refined frequency estimator for frequency-based tests; T1 FAIL as written kept).
 - report_v03.py committed 11:35:42, before any T3 result was opened.
 - Rule audit (RULE_AUDIT.md, src/rule_audit.py): 84/92 synthetic cases return the expected verdict. Can't-pass-by-design: T1 plain FFT (amended), forced-run settling at unlocked points. Other findings: unguarded s2/s1 crash in report_square_followup.py, inclusive/strict boundary inconsistency, energy-check window-phase error ~±0.005, coarse "throughout" check for unsettled spring runs. No past verdict changed; v0.2 PASS shown not to depend on finding 6. Two of my own synthetic cases were wrong at first and were corrected (logged in RULE_AUDIT.md).
