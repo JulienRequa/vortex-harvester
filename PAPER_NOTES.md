@@ -142,3 +142,13 @@ bar (three finest grids, Richardson unreliable → range): lift 0.31%, power
 pre-registered error bar 6.7% (lift), ≈ 13% (power), driven by D = 20; flagged.
 Post hoc (not pre-registered): D30 is within 0.31% of D60 at Re 100 and
 0.12% of D40 at Re 200; whether D30 can be the power grid is undecided.
+
+### 2.3 Square cylinder check (v0.1.2, TRT), 2026-11-26 — FAIL (pre-registered)
+vs Sohankar et al. 1998 (finest grids, 0°): Re 200 St +5.8%, Cd +4.9%, rms lift
++25%; Re 100 St +3.6%, Cd +3.6%, rms lift +30%. Moving the square half a cell
+(faces between grid nodes instead of on them) changes rms lift by 16% at
+D40 and 34% at D20: lift on sharp-cornered bodies is grid-placement
+sensitive at these resolutions. Small-angle mean lift at Re 200 rises
+steeply 0→2° then flattens (fails the smoothness test); Sohankar report a
+separation-point switch for α < 6° at Re 150-200, which may make this
+physical (not yet verified). D30 not adopted; D40 is the power grid.

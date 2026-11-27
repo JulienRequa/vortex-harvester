@@ -586,3 +586,34 @@ gs_v012_re200_D60: St 0.2019, Cd 1.408, Cl 0.7222. Lift D20/30/40/60 =
 - D30 adoption test part b: |Cl(D30) − Cl(D60)|/Cl(D60) = 0.13% < 2% → b PASSES.
   (Part c waits for the square runs; no adoption without the owner.)
 Output: figures/gridstudy_v012_with_re200_D60.json/png (original report unchanged).
+
+## Square follow-up (Option B) — verdict (recorded 2026-11-26 21:10): **FAIL → STOP for owner**
+`python src/report_square_followup.py` → figures/square_followup_report.json.
+
+**A. Benchmark vs Sohankar et al. 1998 (finest grids), TRT D40, 0°:**
+| | St | mean Cd | rms Cl | verdict |
+|---|---|---|---|---|
+| Re 200 ours | 0.1587 (+5.8%, FAIL) | 1.533 (+4.9%, pass) | 0.472 (+25.2%, FAIL) | FAIL |
+| Re 100 ours | 0.1513 (+3.6%, pass) | 1.531 (+3.6%, pass) | 0.198 (+29.7%, FAIL) | FAIL |
+
+**B. Smoothness (Re 200, D40, TRT):** mean Cl 0.0035 / 0.1244 / 0.1548 at
+0/2/5°. S1 pass, S2 pass, S3 FAIL (s₂/s₁ = 0.17). FAIL.
+
+**C. Shift diagnostic:** SIGNIFICANT on both grids.
+| | St | Cd | rms Cl |
+|---|---|---|---|
+| D40 unshifted → shifted | 0.1587 → 0.1662 (4.7%) | 1.533 → 1.482 (3.4%) | 0.472 → 0.399 (15.6%) |
+| D20 unshifted → shifted | 0.1589 → 0.1765 (11.0%) | 1.603 → 1.435 (10.5%) | 0.543 → 0.361 (33.6%) |
+Tested: where the square's faces sit relative to the grid changes the
+answer by several %, shrinking roughly by half from D20 to D40.
+Post hoc only (not graded): shifted D40 vs Sohankar Re 200: St +10.8%,
+Cd +1.3%, rms +5.7%.
+
+**Overall: square FAIL** (A fails at both Re, B fails). Per the stop rule:
+stop and give options. Quasi-steady plan unchanged.
+
+## D30 adoption test — verdict (recorded 2026-11-26 21:10): **FAIL → D = 40 stays the power grid**
+- a. Circle Re 100: 0.31% < 2% → pass (seen before the rule, as disclosed).
+- b. Circle Re 200: 0.13% < 2% → pass.
+- c. Square 0° Re 200 TRT, D30 vs D40: mean Cd 1.1% (pass), rms Cl 4.5% (FAIL).
+D = 20 stays screening-only.

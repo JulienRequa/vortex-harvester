@@ -575,3 +575,18 @@ test misfires at U* = 6.5 (lift 3rd harmonic dominates when f_y ≈ f_n with
 ζ = 0; spectrum checked). Logged in V02_VALIDATION_PLAN; rule unchanged
 pending owner. Square follow-up queue (8 runs) started in the second slot.
 D30 lock-in confirmations wait for the extensions and the owner's call on F1.
+
+## 2026-11-26 21:06 — Square follow-up finished (8 runs); graded
+Square FAIL (benchmark fails at Re 100 and 200 on rms lift, Re 200 also St
+by 0.8 points over; S3 fails again under TRT); shift effect significant
+(D40: rms lift 15.6%); D30 adoption test FAIL (part c, square rms 4.5%) →
+D40 stays power grid. Details in VALIDATION_PLAN.md.
+Literature (tested by reading the text, Sohankar 1998 §4.5): at Re 150-200
+the 0° flow separates at the FRONT corners; as α rises the lower separation
+point moves downstream and reaches the rear corner at α ≈ 6°; and for
+Re > 100 the mean lift has a local minimum near α ≈ 6°, crossing zero at
+10-20°. So a strongly non-linear lift curve between 0° and 6° at Re 200 is
+reported physics, not necessarily a numerical fault. NOT verified: their
+sign convention for α and lift (Figure 6 not readable from extracted
+text), and whether our runs show the same separation switch (we save only
+an end-of-run snapshot, not a time-averaged field).

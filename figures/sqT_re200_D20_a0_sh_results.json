@@ -1,0 +1,43 @@
+{
+  "name": "sqT_re200_D20_a0_sh",
+  "shape": "square",
+  "angle_deg": 0.0,
+  "bounceback": "interp",
+  "collision": "trt",
+  "topbottom": "open",
+  "Re": 200.0,
+  "D": 20,
+  "grid": [
+    800,
+    400
+  ],
+  "tau": 0.524,
+  "mach": 0.13856406460551018,
+  "blockage": 0.05,
+  "D_effective_area": 22.56758334191025,
+  "interp_fallback_links": 0,
+  "window_tstar": [
+    150.004,
+    350.0
+  ],
+  "n_periods": 35.30010167374113,
+  "St": 0.17650403844947463,
+  "St_peak_spacing": 0.17650381248234964,
+  "Cd_mean": 1.43494627809087,
+  "Cl_mean": 0.0027656899299375744,
+  "Cl_amp": 0.5099650283981331,
+  "Cl_rms": 0.36050895013954304,
+  "Cd_amp": 0.03982563348271673,
+  "saturation": {
+    "Cl_amp_change": 1.2265133098439127e-08,
+    "Cd_mean_change": 0.00031496456791640633,
+    "converged": true
+  },
+  "targets": null,
+  "grades": {},
+  "overall": "NO TARGET",
+  "runtime_min": 3.8207149505615234,
+  "mlups": 122.14118894111206,
+  "steps": 87500,
+  "nodes": 320000
+}
