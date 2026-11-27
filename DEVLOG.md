@@ -602,3 +602,9 @@ Wrote RUNTIME_ESTIMATE.md (owner item 4; no runs). Settling times measured from 
 
 ## 2026-11-26 22:52 — Disk report, settling calibration pre-registered, prescribed-motion draft
 Disk 96% full (9.1 GB free); runs/ 4.5 GB, 90% checkpoints. Cleanup policy proposed in RUNTIME_ESTIMATE.md §5 (nothing deleted). Settling calibration (6 runs, D20, m* 50/100) pre-registered in V02_VALIDATION_PLAN.md; starts when the unshifted D60 square job frees its slot (~03:30). PRESCRIBED_MOTION_DRAFT.md written (draft, not adopted).
+
+## 2026-11-27 05:10 — Overnight status
+D30 confirmations done (see V02_VALIDATION_PLAN). Unshifted D60 squares done:
+- Re 200 unshifted D60: St 0.1583 (+5.5%), Cd 1.525 (+4.3%), rms Cl 0.460 (+21.9%)
+- Re 100 unshifted D60: St 0.1514 (+3.7%), Cd 1.534 (+3.8%), rms Cl 0.195 (+27.7%)
+Shifted D60 squares still running (Re 200 started 01:28; Re 100 next). Settling calibration started 05:03 in the freed slot. Literature search for a second square reference at Re 100 found nothing verified (one candidate page returned 403).

@@ -292,3 +292,13 @@ U* ≈ 1/St ≈ 5.8, so U* = 5.0 and 7.0 may fall outside lock-in at m* = 100
 (small amplitude, possibly beating). That is a result, not a failure; t_s
 is then measured for whatever state is reached, or reported as not settled.
 **When:** after the overnight jobs (or in a free slot), 2 jobs max.
+
+## D = 30 amplitude confirmation (Amendment 2, Change 2) — results 2026-11-27 05:10
+| U* | D20 A* | D30 A* | diff | D30 f_y/f_n | D30 settled | energy |
+|---|---|---|---|---|---|---|
+| 4.75 (coarse start + peak) | 0.542 | **0.545** | +0.6% | 0.955 | yes | PASS |
+| 6.0 (middle) | 0.468 | **0.474** | +1.3% | 0.990 | yes | PASS |
+| 7.75 (end) | 0.172 | 0.182 | +6% | 1.006 | **no** (blocks 0.168/0.231/0.222) | FAIL (0.052) |
+Peak amplitude A* ≈ 0.54–0.55 at U* = 4.75 is confirmed on D30 (still
+"unconfirmed" against the literature, as Section 3 says). U* = 7.75 is not
+settled at 500 t*; per Section 4 it is extended to 800 t* when a slot frees.
