@@ -599,3 +599,6 @@ under caffeinate: job 1 = D30 confirmations (3) then the two shifted D60
 squares; job 2 = the two unshifted D60 squares.
 
 Wrote RUNTIME_ESTIMATE.md (owner item 4; no runs). Settling times measured from the coarse sweep (m* 10 vs 20: 2.0–2.8× longer), extrapolated ∝ m* (untested). Free vibration at m* ~200 on D60 does not fit the break; options listed (forced-oscillation energy maps recommended for discussion).
+
+## 2026-11-26 22:52 — Disk report, settling calibration pre-registered, prescribed-motion draft
+Disk 96% full (9.1 GB free); runs/ 4.5 GB, 90% checkpoints. Cleanup policy proposed in RUNTIME_ESTIMATE.md §5 (nothing deleted). Settling calibration (6 runs, D20, m* 50/100) pre-registered in V02_VALIDATION_PLAN.md; starts when the unshifted D60 square job frees its slot (~03:30). PRESCRIBED_MOTION_DRAFT.md written (draft, not adopted).
