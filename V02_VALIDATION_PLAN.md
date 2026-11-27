@@ -223,3 +223,23 @@ Preliminary grades (500 t*; final after extensions):
 | m* = 20 sensitivity, frequency rule | 5.0 | 7.0 | (report only) |
 | m* = 20 sensitivity, amplitude rule | 5.0 | 7.5 | (report only) |
 Coarse peak A* = 0.542 at U* = 4.75 (m* = 10), unconfirmed / report only.
+
+## Coarse sweep — after the 800 t* extensions (recorded 2026-11-26 18:20)
+Extended runs (m* = 10): U* 4.25 A* 0.108 (now settled, not synchronised by
+frequency: f_y/f_n 0.86); 4.5 A* 0.30 (still NOT settled, block amplitudes
+0.34/0.27/0.37, beating); 7.75 A* 0.17 (NOT settled, decaying
+0.197→0.181→0.174; energy check still FAIL 0.073; now synchronised);
+8.0 A* 0.046 (not settled, small); 8.25, 8.5 settled, small.
+m* = 20: 7.5 A* 0.21 (not settled, growing slowly, energy FAIL 0.057; now
+synchronised); 8.0, 8.5 settled, small. Still unsettled after 800 t*:
+reported as "not settled" per Section 4.
+
+Grades (final for the coarse sweep):
+| rule | m* = 10 onset | m* = 10 end | grade | m* = 20 (report only) |
+|---|---|---|---|---|
+| Amendment 2 frequency rule, as written | 4.75 PASS | 6.0 FAIL | **FAIL** | 5.0–7.5 |
+| Original amplitude rule (Section 4) | 4.25 PASS | 7.75 PASS | PASS | 5.0–7.5 |
+Under the rule as written, 7.0–7.75 are "isolated" synchronised runs,
+separated from the main block only by the U* = 6.5 F1 misfire (lift
+dominant at exactly 3.000·f_y). Owner decision on the F1 fix pending; no
+re-grading under a changed rule has been adopted.
