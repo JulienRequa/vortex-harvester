@@ -1,0 +1,2 @@
+# V02 plan Sec. 4: D30 U* 7.75 not settled at 500 t*, extended to 800 t* (resume from checkpoint)
+v02d30_us7.75  --re 100 --D 30 --tstar 800 --Ustar 7.75

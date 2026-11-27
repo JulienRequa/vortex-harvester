@@ -1,0 +1,57 @@
+{
+  "name": "gs_v012_re200_D60",
+  "shape": "circle",
+  "angle_deg": 0.0,
+  "bounceback": "interp",
+  "collision": "trt",
+  "topbottom": "open",
+  "Re": 200.0,
+  "D": 60,
+  "grid": [
+    2400,
+    1200
+  ],
+  "tau": 0.5720000000000001,
+  "mach": 0.13856406460551018,
+  "blockage": 0.05,
+  "D_effective_area": 59.92107739479622,
+  "interp_fallback_links": 0,
+  "window_tstar": [
+    150.00133333333332,
+    350.0
+  ],
+  "n_periods": 40.3757084908542,
+  "St": 0.20187988832019313,
+  "St_peak_spacing": 0.20188017738538255,
+  "Cd_mean": 1.4077758910019698,
+  "Cl_mean": 0.002488725505044973,
+  "Cl_amp": 0.7222230904631084,
+  "Cl_rms": 0.5098936733218171,
+  "Cd_amp": 0.049278995986526075,
+  "saturation": {
+    "Cl_amp_change": 9.655645848788564e-09,
+    "Cd_mean_change": 0.0002083636316874432,
+    "converged": true
+  },
+  "targets": {
+    "St": [
+      0.18,
+      0.205
+    ],
+    "Cd": [
+      1.17,
+      1.54
+    ],
+    "Cl_amp": null
+  },
+  "grades": {
+    "St": "PASS",
+    "Cd": "PASS",
+    "Cl_amp": "REPORT ONLY"
+  },
+  "overall": "PASS",
+  "runtime_min": 156.01406284968058,
+  "mlups": 80.76195036430843,
+  "steps": 262500,
+  "nodes": 2880000
+}

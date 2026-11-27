@@ -635,6 +635,21 @@ D60 run at each Re.
 If yes: D = 60 becomes the grid for sharp-cornered shapes (power and
 lift-based results). If not: STOP and give the owner options.
 
+### Square D60 test — RESULT (graded 2026-11-27 07:40, rule unchanged): FAIL → STOP
+| run | St | mean Cd | rms Cl | vs Sohankar (St / Cd / rms) |
+|---|---|---|---|---|
+| Re 200 unshifted | 0.1583 | 1.525 | 0.4595 | +5.5% FAIL / +4.3% / +21.9% |
+| Re 200 shifted | 0.1617 | 1.503 | 0.4218 | (not graded; +7.8% / +2.8% / +11.9%) |
+| Re 100 unshifted | 0.1514 | 1.534 | 0.1954 | +3.7% / +3.8% / +27.7% FAIL |
+| Re 100 shifted | 0.1517 | 1.532 | 0.1909 | (not graded; +3.9% / +3.7% / +24.8%) |
+
+Shift effect on rms Cl: Re 200 8.20% (FAIL, limit 5%); Re 100 2.33% (pass).
+Neither Re has an unshifted pass. **D60 does not fix it.** Per the rule and
+the hard gate: STOP; no cornered-shape runs; options go to the owner.
+Observation (not part of the rule): at Re 200 the shift effect on rms Cl
+fell 33.6% → 15.6% → 8.2% (D20 → D40 → D60), while St stayed about +5.5%
+above the reference at D40 and D60.
+
 ## HARD GATE (owner, 2026-11-26)
 **No main-study runs on any sharp-cornered shape (square, triangle,
 D-section, crescent) until the square passes the Sohankar benchmark.** If

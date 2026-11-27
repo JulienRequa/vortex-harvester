@@ -608,3 +608,11 @@ D30 confirmations done (see V02_VALIDATION_PLAN). Unshifted D60 squares done:
 - Re 200 unshifted D60: St 0.1583 (+5.5%), Cd 1.525 (+4.3%), rms Cl 0.460 (+21.9%)
 - Re 100 unshifted D60: St 0.1514 (+3.7%), Cd 1.534 (+3.8%), rms Cl 0.195 (+27.7%)
 Shifted D60 squares still running (Re 200 started 01:28; Re 100 next). Settling calibration started 05:03 in the freed slot. Literature search for a second square reference at Re 100 found nothing verified (one candidate page returned 403).
+
+## 2026-11-27 07:40 — Square D60 test graded: FAIL → STOP
+Last shifted D60 (Re 100) finished. Re 200: unshifted St +5.5% (fail), shift
+effect on rms Cl 8.2% (fail). Re 100: unshifted rms Cl +27.7% (fail), shift
+effect 2.3%. D60 does not fix it (VALIDATION_PLAN.md). Hard gate holds: no
+cornered-shape runs; options to the owner. Free slot used for the
+pre-registered D30 U* 7.75 extension to 800 t* (circle; resumed from the
+checkpoint at 500 t*). Settling calibration still running.

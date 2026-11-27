@@ -153,6 +153,16 @@ steeply 0→2° then flattens (fails the smoothness test); Sohankar report a
 separation-point switch for α < 6° at Re 150-200, which may make this
 physical (not yet verified). D30 not adopted; D40 is the power grid.
 
+**D60 test (pre-registered 2026-11-26 22:17) — FAIL, D60 does not fix it.**
+Unshifted D60 vs Sohankar: Re 200 St 0.1583 (+5.5%, fail), Cd 1.525 (+4.3%),
+rms lift 0.460 (+21.9%); Re 100 St 0.1514 (+3.7%), Cd 1.534 (+3.8%), rms
+lift 0.195 (+27.7%, fail). Half-cell shift changes rms lift by 8.2% (Re 200,
+fail vs 5%) and 2.3% (Re 100). The shift sensitivity shrinks with grid
+(Re 200: 34% → 16% → 8% for D20 → D40 → D60) but St hardly changes with grid
+(+5.8% D40, +5.5% D60), which points to a systematic difference from the
+reference (domain/boundaries, or the reference itself) rather than
+resolution alone. Not yet tested.
+
 ### 2.4 v0.2 VIV validation (circle, Re 100, m* = 2m/(ρD²) = 10, ζ = 0, coarse D20)
 Benchmark Menon & Mittal 2021 (lock-in ends between U* 7.5 and 8.0) and
 Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).
