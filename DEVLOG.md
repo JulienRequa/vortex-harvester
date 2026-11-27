@@ -629,5 +629,5 @@ checkpoint at 500 t*). Settling calibration still running.
 - Sohankar-domain test pre-registered (VALIDATION_PLAN.md) and started 09:27.
 - Prescribed motion adopted; V03_VALIDATION_PLAN.md pre-registered; analyze_forced.py written; queue queues/v03_validation.txt (32 runs) waits for a free slot.
 
-## 2026-11-27 10:25 — Shape decision; crescent geometry from the paper
+## 2026-11-27 10:15 — Shape decision; crescent geometry from the paper
 Owner: shapes = circle, square, D-section, crescent (triangle dropped). Recorded in STUDY_PLAN.md with the reason (Terrington, Thompson & Hourigan 2025, JFM 1024 A48). Read the paper (open-access PDF; the text extraction garbled the equations, so I rendered pages 4, 7, 8, 17, 34 and 36 as images and read them). All parameters are in CRESCENT_SPEC.md with sources. Open points for the owner: which optimum (suggest OpUM_P); Eq. (2.13) as printed conflicts with Figs 4 and 9; orientation (hollow side upstream) is inferred, not stated; thickness 0.05 D ≈ 2 cells at D40. Tip-resolution check proposed in STUDY_PLAN.md. No crescent runs.
