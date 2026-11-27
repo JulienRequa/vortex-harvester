@@ -62,35 +62,61 @@ height). All of the paper's definitions then match ours, with no
 conversion. Their m* = 4.7124 (= 1.5π) is the water-like value; ours is to
 be air-like.
 
-## 4. What I could NOT confirm (needs the owner before choosing)
-1. **Which optimum.** "The published optimal geometry" is not a single
-   shape: 6 amplitude optima + 3 variants (Table 5) and 4 power optima
-   (Table 6). **Suggestion:** OpUM_P. It is optimised for power across a range
-   of flow speeds (U* 6–10), which matches our question.
-2. **Eq. (2.13) as printed conflicts with the paper's own figures.**
-   x_c = β(1 − 2y_c)² is 0 at y_c = +0.5 but 4β at y_c = −0.5 (lopsided).
-   Fig. 4(b) (p. A48-8) and Fig. 9 (p. A48-17) show a symmetric arc that is
-   0 at both tips and β in the middle. That matches x_c = β(1 − (2y_c)²) =
-   β(1 − 4y_c²). This is probably a typesetting error, but it is my reading,
-   not something the paper states.
-3. **Orientation: which side faces upstream is not stated in words.** The
-   paper says only "aligned perpendicular to the oncoming flow" (abstract).
-   The answer follows from four statements together:
-   - the flow moves towards +x: the inlet condition is u = (1, 0, 0)
-     (§2.3, p. A48-9);
-   - the forebody is at x < 0 (§2.2);
-   - β > 0 bends the camber line towards +x (Fig. 4b);
-   - all optima have β > 0 (Tables 5, 6).
-   So the **tips point upstream and the hollow (concave) side faces the
-   flow**, with the bulge downstream. This is an inference from the paper's
-   coordinate system, not a quoted sentence.
-4. **Construction details of Eq. (2.14)** are not fully specified. Two
-   points are unclear:
-   - how x_1 (given as a function of y) is evaluated at arc length s; I
-     assume x_1(s) with y = s;
-   - which way the normal points (forebody towards −x).
-   Implementing it the natural way and comparing with Fig. 24 by eye is
-   the best check available.
+## 4. Open points, and what was settled on 2026-11-27
+1. **Which optimum: OpUM_P** (owner decision, 2026-11-27).
+2. **Eq. (2.13): there is a typo. The range is stated in the equation
+   itself.**
+   - The equation reads, verbatim (p. A48-7): "x_c = β(1 − 2y_c)²,
+     −0.5 ⩽ y_c ⩽ 0.5". The arc length is "−0.5 ⩽ s ⩽ 0.5". The
+     uncambered body is centred on y = 0, with b = 0.5 (Eq. 2.11; axes
+     −b to b in Figs 2–4).
+   - With that printed range, the printed formula is lopsided: 0 at
+     y_c = +0.5 and 4β at y_c = −0.5.
+   - The owner's alternative reading (y_c from 0 to 1) would make it
+     symmetric but bent the other way: middle at x = 0, tips at x = β.
+     Three things decide between the readings:
+     a. **The paper's own x_cam column.** x_cam is "the maximum
+        x-coordinate of the mean camber line" (p. A48-15), and Tables 5 and
+        6 list it. The centred reading x_c = β(1 − (2y_c)²) puts the camber
+        maximum β at mid-height, where the thickness offset −α/(2AR) also
+        is, so x_cam = β − α/(2AR). That is the paper's own formula, and it
+        matches all 8 rows tested to rounding (e.g. OpUM_P 0.3074 vs table
+        0.3074; OpU5 0.0887 vs 0.089). The 0-to-1 reading puts β at the
+        tips, where the thickness is 0, so x_cam would be β. That misses
+        (OpUM_P 0.2915 vs 0.3074; OpU5 0.0659 vs 0.089; OpU7 0.1021 vs 0.093).
+     b. **Fig. 4(b) (p. A48-8)** labels the camber curve's x-intercept at
+        y = 0 as β and draws both tips at x = 0.
+     c. **Figs 9 and 24** show both tips level, with the middle bulged
+        to +x.
+   - **Conclusion:** the intended equation is x_c = β(1 − (2y_c)²) with
+     −0.5 ≤ y_c ≤ 0.5. The printed form is a bracketing typo. This is
+     still our reading, but it is now checked against the paper's own
+     numbers.
+3. **Orientation: settled by the corrected reading plus the stated flow
+   direction.**
+   - Flow direction is stated (§2.3, p. A48-9): "there is an inlet located
+     at x = −L_B, an outlet at x = L_B", with "u = (1, 0, 0) at the
+     inlet". So the flow goes towards +x.
+   - With β > 0, the middle of the crescent is at x = +β, downstream of
+     its tips. So **the tips point upstream and the hollow side faces the
+     flow**.
+   - Under the 0-to-1 reading it would be the opposite, so the typo
+     question and the orientation question are the same question. The
+     x_cam check answers both.
+   - Figure arrows:
+     - Fig. 1 (p. A48-4) has a flow arrow "U" pointing right, but no x
+       axis.
+     - Fig. 26 (p. A48-36) has an x axis (0–10), and the wake goes to +x.
+       Zoomed in, the body's middle bulges towards its wake.
+     - Figs 9 and 24 have no axes or arrows.
+   - Remaining caveat: no sentence says "concave side upstream" in words.
+4. **Construction details of Eq. (2.14)** are not fully specified: x_1 is
+   evaluated with y = s, and the forebody lies on the −normal side. Our
+   construction (src/crescent.py) reproduces the paper's x_cam to rounding
+   and matches Fig. 24 by eye (figures/crescent_outlines_check.png).
+   **Status:** the code uses the centred reading. It is used so far only
+   for the geometry check; the owner has not yet adopted the camber
+   reading.
 
 ## 5. A serious resolution problem (to discuss)
 AR ≈ 19.6 means a maximum thickness of 1/AR ≈ **0.051 D**, thinner near the
@@ -112,3 +138,39 @@ Options to discuss (not chosen):
 - a thicker optimum: the paper notes a second peak at AR ≈ 8, "within 2 %"
   of the best at U* = 5 (§4, p. A48-17); its parameters are not tabulated;
 - set a minimum thickness and say so (this changes the shape).
+
+## 6. Geometry-only leak count (run 2026-11-27, no flow; src/crescent_leakcheck.py)
+OpUM_P, centred-camber reading, hollow side upstream. Five sub-cell
+placements per grid: shifts (0,0), (½,0), (0,½), (¼,¼), (½,½) cells.
+The thickness is identical under either camber reading.
+
+| grid | max thickness | solid nodes vs exact area | leaking links (range over placements) | leaks reach (from a tip) | fallback links | solid pieces |
+|---|---|---|---|---|---|---|
+| D40 | 2.0 cells | 64–70 vs 66.5 | 8–20 | ≤ 0.13 D | 0 | 1 |
+| D60 | 3.1 cells | 142–151 vs 149.7 | 12–26 | ≤ 0.075 D | 0 | 1 |
+| D80 | 4.1 cells | 258–268 vs 266.1 | 10–24 | ≤ 0.056 D | 0 | 1 |
+
+What it shows (figures/crescent_leakcheck.png, upper tip):
+- Near each tip the body is a chain of single solid cells touching only at
+  corners, and diagonal links slip between them.
+- At D60 and D80 the last 1–3 cells of each tip contain no solid node at
+  all.
+- **Leaks exist at every grid and every placement.** The leaky stretch
+  shrinks with grid size (≤ 0.13 D → ≤ 0.056 D from each tip), but the
+  number of leaking links does not: the tip tapers to zero thickness, so
+  some stretch is always thinner than a cell.
+- The rest of the body (more than about 0.06–0.13 D from a tip) is leak-free
+  at all three grids, and no wall link lacks its interpolation partner.
+
+**The proposed rule was unattainable.** The tip-check proposal in
+STUDY_PLAN.md said "Any leak at a grid rules that grid out". Because the
+tip thickness goes to zero, that rule would rule out every grid. It is
+kept visible there, with this note. A usable replacement (e.g. a maximum
+leaky length from the tips, or a flow-based test) is for the owner to
+decide before the flow check. I have not chosen one.
+
+**Is D80 needed?** Geometry alone cannot say. At D40 the whole body is
+only 1–2 cells thick, and the leaky tip stretch (up to 0.13 D per tip)
+is about a quarter of the body's height combined. At D80 it is about a
+tenth. Whether that changes the forces is what the (gated) flow check
+answers.

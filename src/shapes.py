@@ -36,11 +36,16 @@ def square(X, Y):
     return (np.abs(X) < 0.5) & (np.abs(Y) < 0.5)
 
 
-# Registry: name -> shape function. Later steps add "dsection", "triangle",
-# "crescent", ... here.
+from crescent import Crescent
+
+# Registry: name -> shape function.
 SHAPES = {
     "circle": circle,
     "square": square,
+    # OpUM_P of Terrington, Thompson & Hourigan 2025 (CRESCENT_SPEC.md);
+    # hollow side upstream. Added 2026-11-27 for the geometry check only:
+    # no flow runs until the hard gate is lifted.
+    "crescent": Crescent(),
 }
 
 

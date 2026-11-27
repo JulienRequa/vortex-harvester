@@ -163,6 +163,18 @@ fail vs 5%) and 2.3% (Re 100). The shift sensitivity shrinks with grid
 reference (domain/boundaries, or the reference itself) rather than
 resolution alone. Not yet tested.
 
+**Sohankar-domain test (pre-registered 2026-11-27) — FAIL.** In their domain
+(frictionless walls at H = 20d, convective outlet 10d downstream), D40:
+- Re 200: St +3.9%, Cd +3.5%, rms lift +27.7%.
+- Re 100: St +2.3%, Cd +2.4%, rms lift +36.2%.
+Their domain moved St and Cd towards the reference but rms lift further
+away, so the domain does not explain the gap. The hard gate stays closed.
+Post hoc reference spread (SQUARE_OPTIONS.md): our mean Cd is inside the
+published range. Our St is 2–6% above all published values, and our rms
+lift is above all directly measured published rms values. The published
+values themselves spread by 11–22%. Sohankar's own Re 200 rms lift changed
+27% between their two finest grids.
+
 ### 2.4 v0.2 VIV validation (circle, Re 100, m* = 2m/(ρD²) = 10, ζ = 0, coarse D20)
 Benchmark Menon & Mittal 2021 (lock-in ends between U* 7.5 and 8.0) and
 Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).

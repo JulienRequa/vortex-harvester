@@ -33,6 +33,10 @@ run, and only after the hard gate is lifted:
      bounce-back);
    - the minimum number of solid cells across the thickness.
    Any leak at a grid rules that grid out.
+   **[2026-11-27, after the geometry check: this rule is unattainable.]**
+   The tips taper to zero thickness, so leaks exist at D40, D60 and D80
+   (CRESCENT_SPEC.md §6). The rule as written stays visible; a replacement
+   is for the owner to decide.
 2. **Fixed body, 0°, Re 100 (and Re 200), 350 t*:** St, mean Cd, rms Cl
    on D40, D60, D80, plus the half-cell shift test on the finest grid.
    The tolerance and the "converged grid" rule would be the same 2% lift
@@ -43,3 +47,24 @@ run, and only after the hard gate is lifted:
 Expected outcome, stated now: D40 probably fails for this shape; the
 crescent may need D80 or more, which would change the runtime
 (RUNTIME_ESTIMATE.md §6) and is a decision for the owner.
+
+## Proposed (not adopted): reduced crescent map IF the flow check says D80
+Cost at D80: 10 000·D³ = 5.1e9 cell updates per t*, i.e. 43 s per t* at 120
+MLUPS. One 250 t* map point ≈ 3.0 h (3.4 h with the 15% speed margin); one
+350 t* fixed run ≈ 4.2 h. Memory ≈ 1 GB per job (fine for 2 jobs).
+
+| option | contents | machine time |
+|---|---|---|
+| R1: reduced D80 map, Re 100 | U* = 6, 8, 10, 12 × A* = 0.25, 0.5, 0.75, 1.0 (16 points), plus 2 fixed D80 runs (0°, Re 100) | 47 + 8 = **55 h** (63 h with margin) |
+| R2: D40 map + D80 correction | full D40 crescent map, Re 100 (60 points, 22 h), plus 8 D80 points at the D40 map's best-power region to measure the D40 → D80 change (24 h) | **46 h** (53 h with margin) |
+| (current plan, for comparison) | D40 map + 6 D60 spot checks at Re 100 | 30 h |
+
+- U* = 6, 8, 10 are the paper's design speeds for OpUM_P (Table 6). 12
+  extends towards galloping. A* up to 1.0, because the paper reports
+  combined VIV and galloping for these shapes.
+- **Either option adds 16–25 h to the 4-shape total** (RUNTIME_ESTIMATE.md
+  §6: 234–249 h → about 255–275 h with margin, still inside the ~336 h
+  break).
+- I would choose R2: it keeps the full map, and the D80 points measure the
+  grid error exactly where the power is.
+- Re 200 for the crescent is not included in either.

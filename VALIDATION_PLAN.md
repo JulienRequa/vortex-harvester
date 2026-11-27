@@ -698,6 +698,25 @@ within 25% of the Sohankar finest-grid values in Section A):**
 Also reported, not graded: the change in St, Cd and rms Cl from our domain
 (sqT_re200/100_D40_a0) to theirs.
 
+### Sohankar-domain test — RESULT (graded 2026-11-27 10:40, rule unchanged): FAIL → STOP, gate stays closed
+Both runs completed cleanly: periodic lift, no visible outlet contamination
+(figures/sqS_re*_D40_a0_forces.png).
+
+| run | St | mean Cd | rms Cl | vs Sohankar (St / Cd / rms) |
+|---|---|---|---|---|
+| Re 200, their domain (sqS) | 0.1559 | 1.514 | 0.4814 | +3.9% / +3.5% / **+27.7% FAIL** |
+| Re 200, our domain (sqT, for comparison) | 0.1587 | 1.533 | 0.4721 | +5.8% / +4.9% / +25.2% |
+| Re 100, their domain (sqS) | 0.1493 | 1.513 | 0.2083 | +2.3% / +2.4% / **+36.2% FAIL** |
+| Re 100, our domain (sqT, for comparison) | 0.1513 | 1.531 | 0.1985 | +3.6% / +3.6% / +29.7% |
+
+**Verdict: FAIL** (rms lift outside 25% at both Re). By the pre-registered
+rule, the corner treatment is treated as the problem. The hard gate stays
+closed, and options go to the owner (SQUARE_OPTIONS.md).
+
+Not graded: their domain moved St and Cd TOWARDS the reference (St within
+5% at both Re now), but moved rms lift further AWAY (+2.5 and +6.5
+percentage points).
+
 ## HARD GATE (owner, 2026-11-26)
 **No main-study runs on any sharp-cornered shape (square, triangle,
 D-section, crescent) until the square passes the Sohankar benchmark.** If
