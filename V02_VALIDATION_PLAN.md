@@ -189,7 +189,7 @@ Checked against the full session transcript, what I had seen of the sweep by the
 - The only spring-run frequency seen before the amendment came from the ungraded smoke test (`_test_spring`, U* = 5, 60 t*, 07:44, before the sweep).
 The rule was requested by the owner (frequency-based), and the thresholds (2% shared frequency, closer-to-f_n test, 10% near-resonance waiver) reuse the 2% value already in Section 4, plus choices made without sweep data.
 
-## Coarse sweep results at 500 t* (recorded 2026-11-26 ~16:55) — PRELIMINARY
+## Coarse sweep results at 500 t* (recorded 2026-11-26 16:43) — PRELIMINARY
 Figures/JSON at 500 t* committed as they stand (they will be overwritten by
 the extended runs; git keeps this version).
 
