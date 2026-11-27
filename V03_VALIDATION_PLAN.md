@@ -77,3 +77,29 @@ free-vibration confirmation runs at m* = 50–100.
 32 runs × 250 t* at D20 ≈ 3 min each with the whole machine. That is about
 1.5–2 h of machine time, run as `queues/v03_validation.txt` (T1, T2, then T3)
 with at most 2 jobs at once under caffeinate.
+
+## Interim results (2026-11-27 11:20; full grading when all 32 runs are in)
+**T1 zero-motion test (fm20_A0.01_U8): FAIL as written; flaw logged.**
+- Mean Cd 1.4192 vs 1.4190 (+0.01%, pass).
+- Dominant lift frequency as coded in analyze_forced.py: 0.16875 vs St
+  0.17131 (−1.5%, fail).
+- **Flaw (found after seeing the result):** analyze_forced.py takes the
+  plain FFT peak over the 160 t* analysis window, so frequencies come in
+  steps of 1/160 = 0.00625 (3.6% of St). The two bins nearest 0.1713 are
+  0.16875 and 0.175, so the 0.5% test could not pass as coded unless St
+  happened to fall on a bin. The tolerance was written assuming the
+  project's usual refined estimator.
+- **Post hoc (not pre-registered), reported next to the result as written:**
+  with that refined estimator (analyze_spring.fft_peak: Hann window, 8×
+  zero padding, parabolic peak), the same signal gives 0.17130 (−0.005%).
+- The original FAIL stays on record; whether to accept the post hoc value
+  is the owner's call. The estimator in analyze_forced.py is NOT changed.
+- T1 is also "not settled" (Cl_v and Cl_y at the forcing frequency vary
+  between 5-cycle blocks). At A* = 0.01 the lift at the forcing frequency is
+  tiny, and the much larger shedding at 0.171 leaks into it. Per Section 1
+  it is extended once to 400 t* when a slot frees.
+
+**T2 replay (so far, U* 5.0 and 6.0): both pass.**
+- U* 5.0: |Cl_v|/|Cl_1| = 0.008 (limit 0.10); f_pred/f* − 1 = −0.01%
+  (limit 2%).
+- U* 6.0: |Cl_v|/|Cl_1| = 0.009; f_pred/f* − 1 = 0.00%.
