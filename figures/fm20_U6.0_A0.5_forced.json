@@ -1,0 +1,35 @@
+{
+  "name": "fm20_U6.0_A0.5",
+  "A_star": 0.5,
+  "f_star": 0.16510000520065016,
+  "Ustar_forced": 6.056935,
+  "D": 20,
+  "Re": 100.0,
+  "shape": "circle",
+  "t_end": 250.0,
+  "cycles_total": 41,
+  "cycles_analysed": 20,
+  "Cl_v": -0.05821251256191533,
+  "Cl_y": 0.108189854916148,
+  "E_star": -0.09144000090575836,
+  "C_P": -0.01509674462508816,
+  "Cd_mean": 1.9092571365143522,
+  "Cl_mean": -1.009601027969501e-06,
+  "Cl_rms": 0.09167132103023787,
+  "frac_lift_not_at_forcing": 0.31928972081345797,
+  "f_lift_dominant_plainFFT": 0.1650982334489021,
+  "f_lift_dominant": 0.16510005788464427,
+  "f_lift_estimator": "refined (fft_peak), V03 Amendment 1",
+  "f_lift_dominant_over_f": 1.0000003191035278,
+  "blocks_Clv_Cly": [
+    [
+      -0.05820817092046974,
+      0.10819333226588317
+    ],
+    [
+      -0.05822551365111625,
+      0.1081791011793661
+    ]
+  ],
+  "settled": true
+}

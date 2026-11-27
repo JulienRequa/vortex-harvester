@@ -1,0 +1,5 @@
+# V03 Section 1: T3 points not settled at 250 t*, extended once to 400 t* (resume from checkpoint)
+fm20_U5.0_A0.1  --re 100 --D 20 --tstar 400 --forced-A 0.1 --forced-Ustar 5.179737
+fm20_U5.0_A0.2  --re 100 --D 20 --tstar 400 --forced-A 0.2 --forced-Ustar 5.179737
+fm20_U5.0_A0.3  --re 100 --D 20 --tstar 400 --forced-A 0.3 --forced-Ustar 5.179737
+fm20_U5.0_A0.4  --re 100 --D 20 --tstar 400 --forced-A 0.4 --forced-Ustar 5.179737

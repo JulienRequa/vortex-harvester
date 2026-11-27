@@ -17,8 +17,10 @@
   "Cl_mean": -0.0002052292680908385,
   "Cl_rms": 0.028050954517351786,
   "frac_lift_not_at_forcing": 0.5527100785031527,
-  "f_lift_dominant": 0.13468739056649517,
-  "f_lift_dominant_over_f": 0.9999806050157585,
+  "f_lift_dominant_plainFFT": 0.13468739056649517,
+  "f_lift_dominant": 0.1347258919686268,
+  "f_lift_estimator": "refined (fft_peak), V03 Amendment 1",
+  "f_lift_dominant_over_f": 1.0002664569818231,
   "blocks_Clv_Cly": [
     [
       0.002656103921652789,
