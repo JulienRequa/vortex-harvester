@@ -1,2 +1,4 @@
-# v0.2 Amendment 2, Change 2: D = 30 amplitude confirmation at coarse start, peak, end U*.
-# U* values to be filled in from the coarse sweep before launch.
+# v0.2 Amendment 2, Change 2: D = 30 amplitude confirmation (owner: U* = 4.75, 6.0, 7.75; m* = 10)
+v02d30_us4.75  --re 100 --D 30 --tstar 500 --Ustar 4.75
+v02d30_us6.0  --re 100 --D 30 --tstar 500 --Ustar 6.0
+v02d30_us7.75  --re 100 --D 30 --tstar 500 --Ustar 7.75

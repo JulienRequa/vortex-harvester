@@ -590,3 +590,10 @@ reported physics, not necessarily a numerical fault. NOT verified: their
 sign convention for α and lift (Figure 6 not readable from extracted
 text), and whether our runs show the same separation switch (we save only
 an end-of-run snapshot, not a time-averaged field).
+
+## 2026-11-26 ~21:35 — Owner decisions; overnight runs
+v0.2 graded by the original amplitude rule (PASS); frequency rule FAIL kept;
+Option A post hoc reported. Square D60 test and the HARD GATE on
+sharp-cornered shapes pre-registered (VALIDATION_PLAN.md). Overnight, 2 jobs
+under caffeinate: job 1 = D30 confirmations (3) then the two shifted D60
+squares; job 2 = the two unshifted D60 squares.

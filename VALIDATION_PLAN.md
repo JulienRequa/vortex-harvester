@@ -617,3 +617,26 @@ stop and give options. Quasi-steady plan unchanged.
 - b. Circle Re 200: 0.13% < 2% → pass.
 - c. Square 0° Re 200 TRT, D30 vs D40: mean Cd 1.1% (pass), rms Cl 4.5% (FAIL).
 D = 20 stays screening-only.
+
+## Square D60 test — pre-registered 2026-11-26 ~21:35, BEFORE any run below
+Owner decision after the Option B FAIL. Method v0.1.2 (TRT, interpolated
+bounce-back, open top/bottom), same domain and analysis rules as the square
+follow-up, 350 t*. Runs (4):
+`sqT_re200_D60_a0`, `sqT_re200_D60_a0_sh`, `sqT_re100_D60_a0`,
+`sqT_re100_D60_a0_sh` (sh = body moved +0.5 cell downstream).
+
+**Benchmark:** the same Sohankar et al. (1998) finest-grid values and the
+same tolerances (St 5%, mean Cd 10%, rms Cl 25%), graded on the UNSHIFTED
+D60 run at each Re.
+
+**D60 "fixes it" only if, at BOTH Re 200 and Re 100:**
+- the unshifted D60 run passes the benchmark, AND
+- shifted vs unshifted D60 rms Cl differ by < 5%.
+If yes: D = 60 becomes the grid for sharp-cornered shapes (power and
+lift-based results). If not: STOP and give the owner options.
+
+## HARD GATE (owner, 2026-11-26)
+**No main-study runs on any sharp-cornered shape (square, triangle,
+D-section, crescent) until the square passes the Sohankar benchmark.** If
+D60 does not fix it, the owner and I decide together before anything else
+runs.
