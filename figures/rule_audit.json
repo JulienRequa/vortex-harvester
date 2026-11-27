@@ -1,0 +1,853 @@
+{
+  "n": 92,
+  "n_ok": 84,
+  "rows": [
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "clear pass Re100",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "St near-limit inside (0.1552 vs 0.155)",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.15520, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "St near-limit outside (0.1548)",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "St est 0.15480, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "St exactly at limit 0.155 (inclusive band)",
+      "expected": "PASS",
+      "got": "FAIL",
+      "ok": false,
+      "note": "St est 0.15500, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "Cd near-limit inside (1.462 vs 1.463)",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.4620, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "Cd near-limit outside (1.464)",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.4640, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "clear fail St 0.20 at Re100",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "St est 0.20000, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "Re200 pass near upper St 0.2045",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.20450, Cd 1.4999, Cl amp 0.7000 (REPORT ONLY), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "Re200 fail St 0.2055",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "St est 0.20550, Cd 1.4999, Cl amp 0.7000 (REPORT ONLY), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "secondary Cl amp fails (0.40) -> overall still PASS",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.3300, Cl amp 0.4000 (FAIL), sat dCl 0.0000"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "saturation: halves differ ~1.9% -> converged",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0188"
+    },
+    {
+      "test": "v0.1 targets (analyze.py)",
+      "case": "saturation: halves differ ~2.1% -> NOT CONVERGED",
+      "expected": "NOT CONVERGED",
+      "got": "NOT CONVERGED",
+      "ok": true,
+      "note": "St est 0.16500, Cd 1.3300, Cl amp 0.3300 (PASS), sat dCl 0.0213"
+    },
+    {
+      "test": "v0.1 grid check (analyze.grid_check)",
+      "case": "St 2.9%, Cd 4.9%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1 grid check (analyze.grid_check)",
+      "case": "St 3.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1 grid check (analyze.grid_check)",
+      "case": "Cd 5.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1 grid check (analyze.grid_check)",
+      "case": "clear pass 0.1%/0.1%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "smooth 0/0.02/0.05 (ratio 1.0)",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S1 near-limit |Cl0| 0.0199",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S1 fail |Cl0| 0.0201",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S3 ratio 0.51",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S3 ratio 0.49",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S3 ratio 1.99",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S3 ratio 2.01",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "S2 non-monotonic",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.1 square S1-S3 (report_v011.square_check)",
+      "case": "flat 0->2 deg (s1 = 0)",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square benchmark A (report_square_followup)",
+      "case": "all inside: +4.9% / +9.9% / +24.9%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square benchmark A (report_square_followup)",
+      "case": "rms +25.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square benchmark A (report_square_followup)",
+      "case": "St +5.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square benchmark A (report_square_followup)",
+      "case": "Cd -10.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square benchmark A (report_square_followup)",
+      "case": "rms exactly +25.0% ('within 25%')",
+      "expected": "PASS",
+      "got": "FAIL",
+      "ok": false,
+      "note": "code uses strict '<' on |difference|"
+    },
+    {
+      "test": "square smoothness B (report_square_followup)",
+      "case": "smooth ratio 1.0",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square smoothness B (report_square_followup)",
+      "case": "ratio 0.17 (as measured)",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square smoothness B (report_square_followup)",
+      "case": "flat 0->2 deg (s1 = 0)",
+      "expected": "FAIL",
+      "got": "CRASH: ZeroDivisionError: float division by zero",
+      "ok": false,
+      "note": "unguarded slope_ratio = s2 / s1"
+    },
+    {
+      "test": "square shift diagnostic C (report_square_followup)",
+      "case": "rms shift 4.9%",
+      "expected": "NOT SIGNIFICANT",
+      "got": "NOT SIGNIFICANT",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "square shift diagnostic C (report_square_followup)",
+      "case": "rms shift 5.1%",
+      "expected": "SIGNIFICANT",
+      "got": "SIGNIFICANT",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "D30 adoption part c (report_square_followup)",
+      "case": "rms 1.9%, Cd 1.9%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "D30 adoption part c (report_square_followup)",
+      "case": "rms 2.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "D30 adoption part c (report_square_followup)",
+      "case": "Cd 2.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "hand-graded (no committed script): D60 test / Sohankar-domain test",
+      "case": "D60 fix rule on recorded values",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "no committed grader; recommend one"
+    },
+    {
+      "test": "hand-graded (no committed script): D60 test / Sohankar-domain test",
+      "case": "Sohankar-domain rule on recorded values",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "no committed grader; recommend one"
+    },
+    {
+      "test": "lift grid study 2% rule (report_gridstudy.py)",
+      "case": "D40 vs D60 differs 1.9% (p = 2)",
+      "expected": "CONVERGED",
+      "got": "CONVERGED",
+      "ok": true,
+      "note": "D40-D60 0.0193; Richardson p = 2.00 reliable=True"
+    },
+    {
+      "test": "lift grid study 2% rule (report_gridstudy.py)",
+      "case": "D40 vs D60 differs 2.1% (p = 2)",
+      "expected": "NOT CONVERGED",
+      "got": "NOT CONVERGED",
+      "ok": true,
+      "note": "D40-D60 0.0213; Richardson p = 2.00 reliable=True"
+    },
+    {
+      "test": "lift grid study 2% rule (report_gridstudy.py)",
+      "case": "clear: 0.2%",
+      "expected": "CONVERGED",
+      "got": "CONVERGED",
+      "ok": true,
+      "note": "D40-D60 0.0017; Richardson p = 2.00 reliable=True"
+    },
+    {
+      "test": "Richardson reliability (report_gridstudy.richardson)",
+      "case": "monotone p = 2",
+      "expected": true,
+      "got": true,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "Richardson reliability (report_gridstudy.richardson)",
+      "case": "oscillatory",
+      "expected": false,
+      "got": false,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "Richardson reliability (report_gridstudy.richardson)",
+      "case": "monotone p = 6 (outside 0.5-4)",
+      "expected": false,
+      "got": false,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "D30 adoption parts a/b (Cl_D30_vs_D60 < 2%)",
+      "case": "1.9%",
+      "expected": true,
+      "got": true,
+      "ok": true,
+      "note": "the 2% comparison is written by hand in the plan; the script only reports the number"
+    },
+    {
+      "test": "D30 adoption parts a/b (Cl_D30_vs_D60 < 2%)",
+      "case": "2.1%",
+      "expected": false,
+      "got": false,
+      "ok": true,
+      "note": "the 2% comparison is written by hand in the plan; the script only reports the number"
+    },
+    {
+      "test": "v0.1.2 decision (report_v012.py)",
+      "case": "lift gaps shrink, St gap 0.4% (<0.5%)",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.2 decision (report_v012.py)",
+      "case": "lift gap grows at Re100",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.1.2 decision (report_v012.py)",
+      "case": "St gap 0.6% > old 0.51%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "locked, settled, energy ok",
+      "expected": {
+        "settled": true,
+        "energy_check": "PASS",
+        "large_amplitude_branch": true,
+        "F1": true,
+        "synchronised": true
+      },
+      "got": {
+        "settled": true,
+        "energy_check": "PASS",
+        "large_amplitude_branch": true,
+        "F1": true,
+        "synchronised": true
+      },
+      "ok": true,
+      "note": "A* 0.4000, energy 0.0035, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "settling: 0.9%/block",
+      "expected": {
+        "settled": true
+      },
+      "got": {
+        "settled": true
+      },
+      "ok": true,
+      "note": "A* 0.3941, energy 0.0037, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "settling: 1.1%/block",
+      "expected": {
+        "settled": false
+      },
+      "got": {
+        "settled": false
+      },
+      "ok": true,
+      "note": "A* 0.3928, energy 0.0037, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "energy ratio 0.019",
+      "expected": {
+        "energy_check": "PASS"
+      },
+      "got": {
+        "energy_check": "PASS"
+      },
+      "ok": true,
+      "note": "A* 0.4000, energy 0.0154, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "energy ratio 0.021",
+      "expected": {
+        "energy_check": "FAIL"
+      },
+      "got": {
+        "energy_check": "PASS"
+      },
+      "ok": false,
+      "note": "A* 0.4000, energy 0.0174, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "energy ratio 0.030",
+      "expected": {
+        "energy_check": "FAIL"
+      },
+      "got": {
+        "energy_check": "FAIL"
+      },
+      "ok": true,
+      "note": "A* 0.4000, energy 0.0264, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "A* 0.1005 (rule A* >= 0.1)",
+      "expected": {
+        "large_amplitude_branch": true
+      },
+      "got": {
+        "large_amplitude_branch": true
+      },
+      "ok": true,
+      "note": "A* 0.1005, energy 0.0035, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "A* 0.0995",
+      "expected": {
+        "large_amplitude_branch": false
+      },
+      "got": {
+        "large_amplitude_branch": false
+      },
+      "ok": true,
+      "note": "A* 0.0995, energy 0.0035, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "lift freq 1.9% off",
+      "expected": {
+        "F1": true
+      },
+      "got": {
+        "F1": true
+      },
+      "ok": true,
+      "note": "A* 0.3000, energy 0.0487, f_cl/f_y 1.0190"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "lift freq 2.1% off",
+      "expected": {
+        "F1": false
+      },
+      "got": {
+        "F1": false
+      },
+      "ok": true,
+      "note": "A* 0.3000, energy 0.3186, f_cl/f_y 1.0210"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "U* 8, f_y 0.13 (nearer f_n 0.125)",
+      "expected": {
+        "F2": true,
+        "near_resonance": false,
+        "synchronised": true
+      },
+      "got": {
+        "F2": true,
+        "near_resonance": false,
+        "synchronised": true
+      },
+      "ok": true,
+      "note": "A* 0.3000, energy 0.0000, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "U* 8, f_y 0.16 (nearer f_St0)",
+      "expected": {
+        "F2": false,
+        "synchronised": false
+      },
+      "got": {
+        "F2": false,
+        "synchronised": false
+      },
+      "ok": true,
+      "note": "A* 0.3000, energy 0.0000, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "lift dominated by 3rd harmonic",
+      "expected": {
+        "F1": false,
+        "F1_posthoc": true
+      },
+      "got": {
+        "F1": false,
+        "F1_posthoc": true
+      },
+      "ok": true,
+      "note": "A* 0.4000, energy 0.0054, f_cl/f_y 3.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "not settled, A >= 0.1 all window",
+      "expected": {
+        "settled": false,
+        "large_amplitude_branch": true
+      },
+      "got": {
+        "settled": false,
+        "large_amplitude_branch": true
+      },
+      "ok": true,
+      "note": "A* 0.1406, energy 0.0052, f_cl/f_y 1.0000"
+    },
+    {
+      "test": "v0.2 run-level rules (analyze_spring.analyse)",
+      "case": "not settled, dips to 0.05",
+      "expected": {
+        "settled": false,
+        "large_amplitude_branch": false
+      },
+      "got": {
+        "settled": false,
+        "large_amplitude_branch": true
+      },
+      "ok": false,
+      "note": "A* 0.1370, energy 0.0024, f_cl/f_y 1.0002"
+    },
+    {
+      "test": "v0.2 sweep onset/end (analyze_spring.sweep)",
+      "case": "lock-in 4.75-7.75",
+      "expected": [
+        "PASS",
+        "PASS",
+        4.75,
+        7.75
+      ],
+      "got": [
+        "PASS",
+        "PASS",
+        4.75,
+        7.75
+      ],
+      "ok": true,
+      "note": "frequency-rule benchmark, amplitude-rule benchmark, onset, end"
+    },
+    {
+      "test": "v0.2 sweep onset/end (analyze_spring.sweep)",
+      "case": "lock-in 5.5-8.75 -> onset outside band",
+      "expected": [
+        "FAIL",
+        "FAIL",
+        5.5,
+        9.0
+      ],
+      "got": [
+        "FAIL",
+        "FAIL",
+        5.5,
+        9.0
+      ],
+      "ok": true,
+      "note": "frequency-rule benchmark, amplitude-rule benchmark, onset, end"
+    },
+    {
+      "test": "v0.2 sweep onset/end (analyze_spring.sweep)",
+      "case": "lock-in 4.25-8.5 (both exactly at band edges)",
+      "expected": [
+        "PASS",
+        "PASS",
+        4.25,
+        8.5
+      ],
+      "got": [
+        "PASS",
+        "PASS",
+        4.25,
+        8.5
+      ],
+      "ok": true,
+      "note": "frequency-rule benchmark, amplitude-rule benchmark, onset, end"
+    },
+    {
+      "test": "settling calibration b rule (report_settling_cal.py)",
+      "case": "t_s ~ m*^1 (linear)",
+      "expected": true,
+      "got": true,
+      "ok": true,
+      "note": "b = 1.00, 1.02, 1.07"
+    },
+    {
+      "test": "settling calibration b rule (report_settling_cal.py)",
+      "case": "t_s ~ m*^2",
+      "expected": false,
+      "got": false,
+      "ok": true,
+      "note": "b = 2.00, n/a, 2.22"
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "recovers Cl_v 0.05, Cl_y -0.2",
+      "expected": true,
+      "got": "True",
+      "ok": true,
+      "note": "Cl_v 0.05000, Cl_y -0.20000"
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "stationary pure signal -> settled",
+      "expected": true,
+      "got": true,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "Cl_v drifting 20% over the run -> not settled",
+      "expected": false,
+      "got": false,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "STATIONARY but with unlocked shedding at 0.1713 (forcing 0.125) -> should be settled",
+      "expected": true,
+      "got": false,
+      "ok": false,
+      "note": "blocks [(0.03131999290776793, 0.0004586851552785163), (0.020065046692302482, 0.01779018253394294)]"
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "STATIONARY, A* 0.2, U* 7.5, weaker unlocked shedding 0.15 -> should be settled",
+      "expected": true,
+      "got": false,
+      "ok": false,
+      "note": "blocks [(0.015942258125158863, 0.11062868594308616), (0.08646030585931545, 0.10270002334014074)]"
+    },
+    {
+      "test": "forced-run analysis (analyze_forced.analyse)",
+      "case": "same signal: 20-cycle Cl_v within 0.005 of the true 0.05",
+      "expected": true,
+      "got": "True",
+      "ok": true,
+      "note": "Cl_v 0.0544 (true 0.05), Cl_y 0.1049 (true 0.1)"
+    },
+    {
+      "test": "v0.3 T1 (analyze_forced + report_v03)",
+      "case": "St exact, Cd exact",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "refined 0.17131, plain FFT (pre-Amendment-1) 0.16875"
+    },
+    {
+      "test": "v0.3 T1 (analyze_forced + report_v03)",
+      "case": "St +0.45%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "refined 0.17208, plain FFT (pre-Amendment-1) 0.17500"
+    },
+    {
+      "test": "v0.3 T1 (analyze_forced + report_v03)",
+      "case": "St +0.55%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "refined 0.17225, plain FFT (pre-Amendment-1) 0.17500"
+    },
+    {
+      "test": "v0.3 T1 (analyze_forced + report_v03)",
+      "case": "Cd +0.51%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "refined 0.17131, plain FFT (pre-Amendment-1) 0.16875"
+    },
+    {
+      "test": "v0.3 T1 as originally coded (plain FFT)",
+      "case": "exact St 0.17131 with the plain-FFT estimator",
+      "expected": "PASS",
+      "got": "FAIL",
+      "ok": false,
+      "note": "plain FFT gives 0.16875 (bin spacing 1/160 = 0.00625): could not pass by design"
+    },
+    {
+      "test": "v0.3 T2 (report_v03.grade_T2)",
+      "case": "phase 0.099, freq exact",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.3 T2 (report_v03.grade_T2)",
+      "case": "phase 0.101",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.3 T2 (report_v03.grade_T2)",
+      "case": "freq +1.9%",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.3 T2 (report_v03.grade_T2)",
+      "case": "freq -2.1%",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "test": "v0.3 T3 (analyze_forced + report_v03.grade_T3)",
+      "case": "A0 = A_free",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "A0 0.4674999787423376, f_rel 1.0201688582789359e-07"
+    },
+    {
+      "test": "v0.3 T3 (analyze_forced + report_v03.grade_T3)",
+      "case": "A0 = A_free + 0.9 tol",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "A0 0.509574976829148, f_rel 1.0201688582789359e-07"
+    },
+    {
+      "test": "v0.3 T3 (analyze_forced + report_v03.grade_T3)",
+      "case": "A0 = A_free + 1.1 tol",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "A0 0.5189249764039948, f_rel 1.0201688582789359e-07"
+    },
+    {
+      "test": "v0.3 T3 (analyze_forced + report_v03.grade_T3)",
+      "case": "A0 = A_free - 1.1 tol",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "A0 0.41607498108068053, f_rel 1.0201688582789359e-07"
+    },
+    {
+      "test": "v0.3 T3 (analyze_forced + report_v03.grade_T3)",
+      "case": "Cl_v < 0 at all amplitudes",
+      "expected": "FAIL",
+      "got": "FAIL",
+      "ok": true,
+      "note": "A0 None, f_rel None"
+    },
+    {
+      "test": "v0.2 integrator unit test (test_structure.py, as amended)",
+      "case": "exact free vibration (self-test)",
+      "expected": "PASS",
+      "got": "PASS",
+      "ok": true,
+      "note": "the test generates its own known answer; it passed on the real code (amended tolerance)"
+    }
+  ],
+  "scratch": "/private/tmp/claude-501/-Users-julienrequa--claude-spares-spare-sYCRRl/2b49a271-4ec1-433c-96d3-592a58353e02/scratchpad/rule_audit_791i7crd"
+}
