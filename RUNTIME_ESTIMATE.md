@@ -201,3 +201,21 @@ Assumptions and risks:
   Sohankar-domain test fails, this table does not apply to them.
 - Disk: about 300 D40 runs without checkpoints ≈ 6 GB (fields + time
   series), so the approved cleanup rule must be applied as the study goes.
+
+## 7. Settling calibration: measured (2026-11-27; replaces the §2 extrapolation)
+Measured settling times at D20, ζ = 0 (V02_VALIDATION_PLAN.md):
+- m* 50: 300 t* (U* 6) to about 1450 t* (U* 5, which has dropped out of
+  lock-in) and 1190 t* (U* 7);
+- m* 100: 570 t* (U* 6), 2660 t* (U* 7), and not settled after 3000 t*
+  at U* 5.
+
+Scaling: b ≈ 1.0 deep in lock-in, ≈ 1.3 near the end of lock-in. The §2
+"∝ m*" guess was right deep in lock-in and optimistic near the edges.
+Extrapolated to m* 200 with the measured b: about 1 100 t* deep in lock-in,
+and about 6 400 t* near the end. Free vibration at air-like m* therefore
+stays unaffordable for maps. This supports the prescribed-motion choice.
+
+Free-vibration confirmations at m* = 50 (RUNTIME_ESTIMATE §6) used
+500–1650 t*. The measurement (300–1450 t* settling + 200 t* window) gives
+500–1650 t*, unchanged. With damping ζ > 0 (needed to harvest) they may
+settle faster; not measured.

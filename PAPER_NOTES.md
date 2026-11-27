@@ -175,6 +175,14 @@ lift is above all directly measured published rms values. The published
 values themselves spread by 11–22%. Sohankar's own Re 200 rms lift changed
 27% between their two finest grids.
 
+### Settling calibration (circle, Re 100, D20, ζ = 0), 2026-11-27
+Where lock-in persists (U* 6, 7), free-vibration amplitude is independent
+of m* from 10 to 100 (within 4%), as the energy-map argument predicts. But
+settling time grows as m*^1.0 (U* 6) to m*^1.3 (U* 7): 570–2660 t* at
+m* 100. At U* 5 the lock-in is lost for m* ≥ 50. The pre-registered "linear
+scaling" test failed, because U* 5 changes state. This is evidence for using
+prescribed-motion maps at air-like m*.
+
 ### 2.4 v0.2 VIV validation (circle, Re 100, m* = 2m/(ρD²) = 10, ζ = 0, coarse D20)
 Benchmark Menon & Mittal 2021 (lock-in ends between U* 7.5 and 8.0) and
 Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).

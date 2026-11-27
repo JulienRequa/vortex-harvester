@@ -309,3 +309,38 @@ check PASS (0.019). Still **NOT settled**: last block amplitudes
 0.188 / 0.184 / 0.181, slowly decaying (spread 3.7%, rule 2%). Reported as
 "not settled" per Section 4; no further extension. The lock-in end is at
 U* ≈ 7.75 on both grids, with a small, slowly decaying amplitude there.
+
+### Settling-time calibration — RESULT (graded 2026-11-27 11:10, rules unchanged)
+Script: src/report_settling_cal.py → figures/settling_calibration.{json,png}.
+t_s = settling time (t*), defined as pre-registered.
+
+| U* | m* 10 | m* 20 | m* 50 | m* 100 | fitted b (t_s ∝ m*^b) |
+|---|---|---|---|---|---|
+| 5.0 | 52 (A* 0.532) | 102 (0.536) | 1454 (**A* 0.125**) | > 3000, not settled (A* 0.062) | 2.12 (3 points) |
+| 6.0 | 61 (0.468) | — | 301 (0.472) | 571 (0.473) | **0.98** |
+| 7.0 | 139 (0.341) | 384 (0.328) | 1188 (0.332) | 2658 (0.328) | **1.27** |
+
+**Verdict under the pre-registered rule: "linear scaling supported" FAILS.**
+The rule needs 0.7 ≤ b ≤ 1.3 at EVERY U* with ≥ 3 measured points; U* 5.0
+gives b = 2.12. As the rule says, the measured b is reported and used:
+- b ≈ 1.0 at U* 6.0;
+- b ≈ 1.3 at U* 7.0;
+- U* 5.0 is not a clean scaling: at m* ≥ 50 the body falls OUT of
+  lock-in (A* drops from 0.53 to 0.12 and 0.06). This is the "known risk"
+  stated in the pre-registration, so the U* 5 fit compares different
+  states.
+
+σ·m* (growth rate × mass ratio) at U* 7.0: 0.13, 0.14, 0.18 for m* 20, 50,
+100. Roughly constant, rising slowly (reported, not graded).
+
+**Energy check:** FAIL at U* 7.0 for m* 20, 50, 100 (and m* 100 at U* 5.0),
+although amplitude passes the settling rule. Some energy imbalance remains
+at the end of these runs, so their amplitudes are flagged as possibly
+still drifting slowly.
+
+**Observation for the method (not graded):** where the body stays locked in
+(U* 6.0 and 7.0), the amplitude is the SAME from m* 10 to m* 100 (U* 6:
+0.468 / 0.472 / 0.473; U* 7: 0.341 / 0.328 / 0.332 / 0.328, within 4%).
+This is what the energy-map argument predicts for ζ = 0 at f* ≈ 1/U*: the
+response depends on the flow, not on the mass ratio. The lock-in range,
+however, narrows at high m* (U* 5.0 drops out).
