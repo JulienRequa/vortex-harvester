@@ -188,3 +188,38 @@ Checked against the full session transcript, what I had seen of the sweep by the
 - **Running run v02c_us4.0:** two progress-log lines (t* = 230 and 240), each showing the instantaneous displacement (y/D = −0.039 and +0.005) and Cl. That is a glimpse of the transient at one U*, not an amplitude or frequency result. It is disclosed because it hints at a small motion at U* = 4.0 at that time.
 - The only spring-run frequency seen before the amendment came from the ungraded smoke test (`_test_spring`, U* = 5, 60 t*, 07:44, before the sweep).
 The rule was requested by the owner (frequency-based), and the thresholds (2% shared frequency, closer-to-f_n test, 10% near-resonance waiver) reuse the 2% value already in Section 4, plus choices made without sweep data.
+
+## Coarse sweep results at 500 t* (recorded 2026-11-26 ~16:55) — PRELIMINARY
+Figures/JSON at 500 t* committed as they stand (they will be overwritten by
+the extended runs; git keeps this version).
+
+**Zero-motion check (5.2):** U* = 0.5: St 0.1713 (+0.02% vs fixed), Cd 1.4191
+(0.00%), A* = 2e-4 → **PASS** (limit 0.5%).
+
+**Not settled at 500 t*** (Section 4 rule → extend to 800 t*, now running):
+m* = 10: U* 4.25, 4.5, 7.75, 8.0, 8.25, 8.5; m* = 20: U* 7.5, 8.0, 8.5.
+Energy check FAILs (all in growing/transient runs): m*10 U* 7.75 (0.061),
+m*20 U* 7.0 (0.137, marked settled by the 1% block rule but its amplitude
+is still creeping up: 0.323 → 0.333 → 0.336), m*20 U* 7.5 (0.113).
+
+**Problem found in the Amendment 2 rule (logged, rule NOT changed):** at
+U* = 6.5 (settled, A* = 0.414, f_y/f_n = 0.999) F1 fails: the dominant lift
+frequency is 3·f_y (spectral peak at 3f_y is 3.6× the peak at f_y; tested).
+Reason (standard): with ζ = 0 the structure obeys m·ÿ + k·y = F, so the
+lift's component at the motion frequency equals m(ω_n² − ω²)·y, which
+vanishes when f_y ≈ f_n. The fundamental of lift then becomes small and its
+3rd harmonic dominates, although the run is fully synchronised. So F1
+("same dominant frequency") wrongly rejects synchronised runs where
+f_y ≈ f_n. Effect: under the rule as written, the contiguous block is
+4.75–6.0 and the end grade is FAIL (6.0, band 7.0–8.5), with 7.0–7.5 left as
+"isolated". The original rule stays in force and visible; any fix needs
+the owner's OK.
+
+Preliminary grades (500 t*; final after extensions):
+| rule | onset | end | grade |
+|---|---|---|---|
+| Amendment 2 frequency rule, as written | 4.75 (PASS) | 6.0 (FAIL) | FAIL |
+| Original amplitude rule (Section 4) | 4.25 (PASS) | 7.75 (PASS) | PASS |
+| m* = 20 sensitivity, frequency rule | 5.0 | 7.0 | (report only) |
+| m* = 20 sensitivity, amplitude rule | 5.0 | 7.5 | (report only) |
+Coarse peak A* = 0.542 at U* = 4.75 (m* = 10), unconfirmed / report only.

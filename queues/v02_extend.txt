@@ -1,0 +1,10 @@
+# V02 plan Sec. 4: runs not settled at 500 t* are extended to 800 t* (resume from checkpoint)
+v02c_us4.25  --re 100 --D 20 --tstar 800 --Ustar 4.25
+v02c_us4.5  --re 100 --D 20 --tstar 800 --Ustar 4.5
+v02c_us7.75  --re 100 --D 20 --tstar 800 --Ustar 7.75
+v02c_us8.0  --re 100 --D 20 --tstar 800 --Ustar 8.0
+v02c_us8.25  --re 100 --D 20 --tstar 800 --Ustar 8.25
+v02c_us8.5  --re 100 --D 20 --tstar 800 --Ustar 8.5
+v02m20_us7.5  --re 100 --D 20 --tstar 800 --Ustar 7.5 --mstar 20
+v02m20_us8.0  --re 100 --D 20 --tstar 800 --Ustar 8.0 --mstar 20
+v02m20_us8.5  --re 100 --D 20 --tstar 800 --Ustar 8.5 --mstar 20

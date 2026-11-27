@@ -1,0 +1,33 @@
+{
+  "name": "v02c_us6.0",
+  "Ustar": 6.0,
+  "mstar": 10.0,
+  "zeta": 0.0,
+  "D": 20,
+  "Re": 100.0,
+  "collision": "trt",
+  "t_end": 500.0,
+  "A_star": 0.46751456501148325,
+  "A_star_max": 0.4675148965994397,
+  "f_y": 0.16509864345341205,
+  "f_y_over_fn": 0.9905918607204723,
+  "f_lift": 0.16509864728290188,
+  "same_frequency": true,
+  "settled": true,
+  "last_block_amplitudes": [
+    0.4675148746199283,
+    0.46751487867592834,
+    0.46751488330665814
+  ],
+  "energy_ratio": 0.0006851542255837121,
+  "energy_check": "PASS",
+  "Cp": 0.0,
+  "Cd_mean": 1.875348690239216,
+  "Cl_rms": 0.0708968584556205,
+  "large_amplitude_branch": true,
+  "f_y_over_fSt0": 0.9637982688465385,
+  "F1": true,
+  "F2": true,
+  "near_resonance": true,
+  "synchronised": true
+}

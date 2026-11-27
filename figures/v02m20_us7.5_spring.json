@@ -1,0 +1,33 @@
+{
+  "name": "v02m20_us7.5",
+  "Ustar": 7.5,
+  "mstar": 20.0,
+  "zeta": 0.0,
+  "D": 20,
+  "Re": 100.0,
+  "collision": "trt",
+  "t_end": 500.0,
+  "A_star": 0.15125710858479863,
+  "A_star_max": 0.20315695535538264,
+  "f_y": 0.1333329776424391,
+  "f_y_over_fn": 0.9999973323182932,
+  "f_lift": 0.16344686856983098,
+  "same_frequency": false,
+  "settled": false,
+  "last_block_amplitudes": [
+    0.11150532977323147,
+    0.1414594200909915,
+    0.20266474296570797
+  ],
+  "energy_ratio": 0.11262863496110523,
+  "energy_check": "FAIL",
+  "Cp": 0.0,
+  "Cd_mean": 1.389150947944548,
+  "Cl_rms": 0.12436603468756187,
+  "large_amplitude_branch": true,
+  "f_y_over_fSt0": 0.7783594725186169,
+  "F1": false,
+  "F2": true,
+  "near_resonance": false,
+  "synchronised": false
+}
