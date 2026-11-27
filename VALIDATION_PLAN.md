@@ -618,7 +618,7 @@ stop and give options. Quasi-steady plan unchanged.
 - c. Square 0° Re 200 TRT, D30 vs D40: mean Cd 1.1% (pass), rms Cl 4.5% (FAIL).
 D = 20 stays screening-only.
 
-## Square D60 test — pre-registered 2026-11-26 ~21:35, BEFORE any run below
+## Square D60 test — pre-registered 2026-11-26 22:17 (commit 8b22e76, runs started 22:17:44), BEFORE any run below
 Owner decision after the Option B FAIL. Method v0.1.2 (TRT, interpolated
 bounce-back, open top/bottom), same domain and analysis rules as the square
 follow-up, 350 t*. Runs (4):

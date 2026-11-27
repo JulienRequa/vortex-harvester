@@ -1,0 +1,126 @@
+# Runtime estimate for the main study (input to STUDY_PLAN)
+
+Written 2026-11-26, before any main-study run. No runs were made for this
+document. Every number is either **measured** (from runs already done) or
+**extrapolated** (and labelled).
+
+## 1. What one run costs
+
+The domain is 40D × 20D and the inlet speed is U = 0.08 (lattice units), so
+one convective time unit t* = D/U is D/0.08 time steps. Cell updates per t* are:
+
+    (40D × 20D cells) × (D / 0.08 steps) = 10 000 · D³
+
+**Measured speed** on this machine (Numba, all cores):
+- one job alone: about 100–120 million cell updates per second (MLUPS);
+- two jobs at once: about 120 MLUPS combined (each gets about half).
+
+So the planning number is **120 MLUPS total**, whether one job or two.
+
+| grid D | cells | updates per t* | wall time per t* (120 MLUPS) | 350 t* fixed run | 1000 t* | 3000 t* |
+|---|---|---|---|---|---|---|
+| 20 | 0.32 M | 8.0e7 | 0.67 s | 4 min | 11 min | 33 min |
+| 30 | 0.72 M | 2.7e8 | 2.3 s | 13 min | 38 min | 1.9 h |
+| 40 | 1.28 M | 6.4e8 | 5.3 s | 31 min | 1.5 h | 4.4 h |
+| 60 | 2.88 M | 2.2e9 | 18 s | 1.75 h | 5.0 h | 15 h |
+
+Check against real runs: gs_v012_re100_D60 (350 t*) took 150 min at 84
+MLUPS while sharing, i.e. 105 min of the machine's combined capacity,
+matching the table.
+
+**D60 costs 3.4× D40 and 27× D20 per t*.** (Cost grows as D³: D² more cells,
+and D more steps per t*.)
+
+## 2. How long a spring-mounted run takes to settle
+
+**Measured (coarse sweep, D20, ζ = 0):** time until the amplitude, averaged
+over 5 oscillation periods, stays within 2% of its final value:
+
+| U* | m* = 10 | m* = 20 | ratio |
+|---|---|---|---|
+| 5.0 (deep lock-in) | 52 t* | 102 t* | 2.0 |
+| 7.0 (near the end) | 139 t* | 384 t* | 2.8 |
+| 4.5 / 4.25 (near the start) | 750+ t* (beats, never fully settled) | 397 t* (4.5) | — |
+| 8.0–8.5 (just past the end) | 430–680 t* | 480–600 t* | ~1 |
+
+Deep inside lock-in at m* = 10 a run settles in 50–75 t*. Near the ends of
+lock-in it takes 140–300 t*, and right at the edges it can take more than
+700 t*, or never settle (beating between two frequencies).
+
+**Why it should scale with m\*:** the fluid feeds energy into the body
+at a rate set by the flow (∝ ρU³D). The energy stored in the oscillation is
+½·m·ω²·y², which is ∝ m*. So the time to build up (or lose) the final
+amplitude grows roughly ∝ m*. This is the standard result for galloping
+growth rates (Den Hartog / quasi-steady theory: growth rate ∝ 1/m*). Our
+two mass ratios fit it: doubling m* gave 2.0–2.8× longer.
+
+**Extrapolated, NOT tested** (assuming time ∝ m*, from two points only):
+
+| m* | settle, deep in lock-in or galloping | settle, near the range ends | plus the 200 t* analysis window |
+|---|---|---|---|
+| 10 (measured) | 50–75 t* | 140–300 t* | 250–500 t* total |
+| 100 | 500–750 t* | 1 400–3 000 t* | 0.7–3.2 k t* |
+| 200 | 1 000–1 500 t* | 2 800–6 000 t* | 1.2–6.2 k t* |
+| 500 | 2 500–3 750 t* | 7 000–15 000 t* | 2.7–15 k t* |
+
+Two things could change this:
+- Damping (ζ > 0, needed to harvest power at all) removes energy every
+  cycle, which speeds settling. This could shorten the times, perhaps a lot.
+- At air-like m*, the VIV (lock-in) amplitude itself becomes very small
+  and the lock-in range narrows. Galloping (cornered shapes) can still grow
+  large, but slowly.
+
+## 3. What the main study would cost (illustrative matrix)
+
+There is no STUDY_PLAN yet, so the matrix is an example to show the scale:
+**5 shapes (circle, square, D-section, triangle, crescent) × 2 Re (100,
+200) × 8 flow speeds × 1 mass ratio × 2 damping values = 160 spring runs**,
+plus the fixed-body runs for the quasi-steady model.
+
+**Fixed-body runs for the quasi-steady model** (350 t* each; angles as in the
+current plan, 0°, 2°, 5° and the mirror angles if needed → about 5 per
+shape per Re):
+- 5 shapes × 2 Re × 5 angles = 50 runs. At D40: 26 h. At D60 for the 4
+  cornered shapes and D40 for the circle: 4×2×5×1.75 h + 2×5×0.5 h ≈ **75 h**.
+
+**Spring runs at m\* = 200** (1.2–6.2 k t* each, from Section 2):
+
+| grid choice | per run | 160 runs |
+|---|---|---|
+| all D40 | 1.8–9 h | 290–1 400 h |
+| circle D40, cornered D60 | D60: 6–31 h | ≈ 830–4 300 h |
+| all D20 (screening only) | 0.2–1.2 h | 35–180 h |
+
+**Machine time available:** winter break ≈ 14 days × 24 h = 336 h, if the
+computer runs non-stop. Free-vibration runs at air-like m* on D60, at this
+scale, **do not fit** (they would take 2.5–13× the whole break, before any
+reruns).
+
+## 4. Ways to make it fit (options for STUDY_PLAN, none adopted)
+
+1. **Forced-oscillation (prescribed-motion) runs instead of free vibration
+   for most of the power data.** Move the body sinusoidally at a chosen
+   amplitude and frequency and measure the power the fluid puts in. This
+   does not depend on m*, settles in roughly 50–100 t* (the wake only has to
+   adjust, not the body), and gives an "energy map". Free-vibration
+   amplitude and power for ANY m* and ζ can then be read off where fluid
+   power = damper power. This is the method Menon & Mittal 2021 use. Cost:
+   about 350 t* per point, so D60 ≈ 1.75 h per (amplitude, frequency)
+   point. It needs new code (prescribed motion: easy in the moving frame,
+   since the frame motion is then known).
+2. **A few free-vibration runs at air-like m\* as confirmation only**, e.g.
+   2 per shape at the predicted peak. Start them from a small kick at the
+   predicted amplitude to skip most of the build-up (note: this picks one
+   branch if there is hysteresis).
+3. **Use the quasi-steady prediction to choose U\* points**, so fewer
+   points are wasted where nothing happens.
+4. **Measure, do not extrapolate, the settling time:** one cheap
+   calibration at D20 with m* = 50 and m* = 100 at one U* (each about 20–40
+   min). This would replace the guesses in Section 2. (Needs owner OK; not
+   run.)
+5. **Smaller domain** (e.g. 30D × 15D) roughly halves the cost but changes
+   the validated setup, so it would need revalidation. Not recommended
+   before the shape study.
+
+**Hard gate reminder:** no main-study runs on any sharp-cornered shape
+until the square passes the Sohankar benchmark (VALIDATION_PLAN.md).

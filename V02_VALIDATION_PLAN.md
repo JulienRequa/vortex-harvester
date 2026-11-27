@@ -244,7 +244,7 @@ separated from the main block only by the U* = 6.5 F1 misfire (lift
 dominant at exactly 3.000·f_y). Owner decision on the F1 fix pending; no
 re-grading under a changed rule has been adopted.
 
-## v0.2 coarse-sweep verdict (owner decision, recorded 2026-11-26 ~21:30)
+## v0.2 coarse-sweep verdict (owner decision, recorded 2026-11-26 22:17)
 Three results, all kept on record:
 1. **Amendment 2 frequency rule, as written (pre-registered):** lock-in
    4.75–6.0 → **FAIL** (end below 7.0). Stays on record.
