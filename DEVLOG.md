@@ -566,3 +566,12 @@ to the square queue; pre-register the D30 adoption test (VALIDATION_PLAN.md).
 Part (a) was already seen (0.31%) and is disclosed as such.
 
 ## 2026-11-26 15:38 — gs_v012_re200_D60 done (156 min, shared). Re 200 lift converged at D40 (0.01% from D60); D30 test part b passes (0.13%). Recorded in VALIDATION_PLAN; to be reported with the square follow-up per owner.
+
+## 2026-11-26 16:43 — v0.2 coarse sweep finished (26 runs); graded at 500 t*
+Stiff check PASS (St +0.02%, Cd 0.00%). Nine runs not settled → extended to
+800 t* per V02 plan Section 4 (queues/v02_extend.txt, resumes from
+checkpoint; 500 t* results committed first). Found that the Amendment 2 F1
+test misfires at U* = 6.5 (lift 3rd harmonic dominates when f_y ≈ f_n with
+ζ = 0; spectrum checked). Logged in V02_VALIDATION_PLAN; rule unchanged
+pending owner. Square follow-up queue (8 runs) started in the second slot.
+D30 lock-in confirmations wait for the extensions and the owner's call on F1.
