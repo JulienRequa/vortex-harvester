@@ -35,7 +35,7 @@ S1 = abs(m[0]) < 0.02
 S2 = (m[1] - m[0]) * (m[2] - m[1]) > 0
 S3 = s1 * s2 > 0 and 0.5 <= s2 / s1 <= 2
 rep["B_smoothness"] = dict(mean_Cl_0_2_5=m, amp_0_2_5=[get(f"sqT_re200_D40_a{a}")["amp"] for a in (0, 2, 5)],
-                           slope_ratio=s2 / s1, S1=S1, S2=bool(S2), S3=bool(S3),
+                           slope_ratio=(s2 / s1 if s1 != 0 else None), S1=S1, S2=bool(S2), S3=bool(S3),
                            verdict="PASS" if S1 and S2 and S3 else "FAIL")
 # C. shift diagnostic
 C = {}
