@@ -1,0 +1,119 @@
+{
+  "d60_square": {
+    "Re200": {
+      "benchmark": {
+        "rel": {
+          "St": 0.055421268424925785,
+          "Cd": 0.04317845594102332,
+          "rms": 0.218958235959829
+        },
+        "pass_each": {
+          "St": false,
+          "Cd": true,
+          "rms": true
+        },
+        "passed": false
+      },
+      "shift_effect": 0.08203265865705588,
+      "ok": false
+    },
+    "Re100": {
+      "benchmark": {
+        "rel": {
+          "St": 0.03702952205466303,
+          "Cd": 0.037978751166599434,
+          "rms": 0.27740414234133115
+        },
+        "pass_each": {
+          "St": true,
+          "Cd": true,
+          "rms": false
+        },
+        "passed": false
+      },
+      "shift_effect": 0.02329887302517277,
+      "ok": false
+    },
+    "verdict": "FAIL",
+    "recorded": "FAIL"
+  },
+  "sohankar_domain": {
+    "Re200": {
+      "rel": {
+        "St": 0.03908019061720691,
+        "Cd": 0.035444607420311414,
+        "rms": 0.2767948470071442
+      },
+      "pass_each": {
+        "St": true,
+        "Cd": true,
+        "rms": false
+      },
+      "passed": false
+    },
+    "Re100": {
+      "rel": {
+        "St": 0.022875862999322427,
+        "Cd": 0.023707814994004428,
+        "rms": 0.36160315641063256
+      },
+      "pass_each": {
+        "St": true,
+        "Cd": true,
+        "rms": false
+      },
+      "passed": false
+    },
+    "verdict": "FAIL",
+    "recorded": "FAIL"
+  },
+  "zero_motion_stiff": {
+    "St_rel": 0.00021901870539320356,
+    "Cd_rel": 2.782400821077502e-05,
+    "verdict": "PASS",
+    "recorded": "PASS"
+  },
+  "d30_adoption": {
+    "a": {
+      "rel": 0.0031099537804041614,
+      "passed": true
+    },
+    "b": {
+      "rel": 0.0012566452763888689,
+      "passed": true
+    },
+    "c": {
+      "Cd_rel": 0.011474599472256763,
+      "rms_rel": 0.04518560754130606,
+      "passed": false
+    },
+    "verdict": "FAIL",
+    "recorded": "FAIL (part c, rms Cl 4.5%)"
+  },
+  "d30_amplitude_confirmation": {
+    "rows": {
+      "4.75": {
+        "A_D20": 0.5418361928366688,
+        "A_D30": 0.5446002916626584,
+        "rel": 0.005101355100549432,
+        "D30_settled": true,
+        "D30_energy": "PASS"
+      },
+      "6.0": {
+        "A_D20": 0.46751456501148325,
+        "A_D30": 0.4739929925773524,
+        "rel": 0.013857167349877075,
+        "D30_settled": true,
+        "D30_energy": "PASS"
+      },
+      "7.75": {
+        "A_D20": 0.1721991607025367,
+        "A_D30": 0.18119713637395188,
+        "rel": 0.052253307360531354,
+        "D30_settled": false,
+        "D30_energy": "PASS"
+      }
+    },
+    "verdict": "REPORT ONLY (no criterion in the plan)"
+  }
+}
