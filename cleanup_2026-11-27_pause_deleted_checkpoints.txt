@@ -1,7 +1,7 @@
 # Checkpoints deleted 2026-11-27 (owner-approved cleanup during pause).
 # Rule: finished, graded, committed, not marked for extension or restart.
 # Kept: all time series, configs, logs, flow snapshots; checkpoints of fa20_* (test b), v02cal_m100_us5.0, fm20_U5.0_A0.6, fm20_U5.0_A0.7,
-# and the two blown-up runs re200_D20, _diag_U005 (their checkpoint is their only saved state).
+# (re200_D20 and _diag_U005 were first kept, then deleted on the owner's instruction the same day; their crashes are documented in DEVLOG.)
 # Re-creatable by rerunning the run's command (see its config.json / queue file).
 # path<TAB>bytes
 runs/_diag_periodic/checkpoint.npz	23841228
@@ -54,3 +54,5 @@ runs/v02cal_m100_us7.0/checkpoint.npz	53041938
 runs/v02cal_m50_us5.0/checkpoint.npz	38041938
 runs/v02cal_m50_us6.0/checkpoint.npz	38041938
 runs/v02cal_m50_us7.0/checkpoint.npz	38041938
+runs/re200_D20/checkpoint.npz	23081228
+runs/_diag_U005/checkpoint.npz	23105228

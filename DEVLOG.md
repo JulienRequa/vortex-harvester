@@ -739,3 +739,9 @@ RESUME.md has the full state and the restart commands.
     they never finished normally. A conservative exception; the owner can
     still delete them.
   - runs/ is now 1.9 GB. Free disk space: 18 → 19 GiB (df).
+- 2026-11-27 19:35 (owner): the two crashed-run checkpoints (re200_D20,
+  _diag_U005; 46 MB) were also deleted. Their crashes are documented
+  above. They were added to the deletion list (52 files, 1451 MB in all).
+  Remaining checkpoints: 21 (18 test (b), v02cal_m100_us5.0,
+  fm20_U5.0_A0.6, A0.7). runs/ is 1.8 GB; about 20.3 GB free.
+- **Project fully paused.**
