@@ -11,6 +11,8 @@ import json
 import math
 import os
 
+from rules import within_abs   # inclusive 'within' (RULE_AUDIT fix 4)
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(REPO, "figures")
 GRIDS = (40, 60, 80)
@@ -37,7 +39,7 @@ def compare(c, f):
     if c["Cl_rms"] < NO_SHED or f["Cl_rms"] < NO_SHED:
         return dict(verdict="DOES NOT QUALIFY", reason="no shedding")
     d = {q: c[q] / f[q] - 1 for q in QTY}
-    ok = all(abs(v) <= TOL for v in d.values())
+    ok = all(within_abs(v, TOL) for v in d.values())
     return dict(rel_diff=d, verdict="QUALIFIES" if ok else "DOES NOT QUALIFY")
 
 
