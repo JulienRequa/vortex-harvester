@@ -662,7 +662,7 @@ T1 PASS (Amendment 1), T2 all PASS, T3 PASS at U* 6/7/7.5, FAIL at U* 5.0 (two w
 - Two-state flag added to STUDY_PLAN (thresholds ΔCd 0.25, ΔCl_y 0.75, set
   from the v0.3 maps; disclosed).
 
-## 2026-11-27 19:00 — owner decisions after test (b) pre-registration
+## 2026-11-27 18:40 — owner decisions after test (b) pre-registration
 - Both Amendment 2 deviations accepted. The 5 rule-audit fixes are
   approved for future tests only, and graders are to be added for the
   hand-graded tests.
