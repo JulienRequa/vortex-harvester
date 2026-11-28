@@ -1,0 +1,80 @@
+--- a/src/analyze_spring.py
++++ b/src/analyze_spring.py
+@@ -121,6 +121,21 @@
+     F1_posthoc = abs(mult - nmult) / nmult < SAME_FREQ_TOL
+     synced_posthoc = bool(F1_posthoc and (F2 or near_res))
+ 
++    # ---- RULE_AUDIT fixes (owner-approved 2026-11-27; for FUTURE tests only, old fields kept) ----
++    # fix 5: energy check over a WHOLE number of motion periods (end of window, trimmed at the start)
++    n_whole = int(np.floor((tw[-1] - tw[0]) * f_y))
++    ww = tw >= tw[-1] - n_whole / f_y
++    pw = clw[ww] * vw[ww]
++    dw = clw[ww].std() * vw[ww].std()
++    energy_ratio_wc = float(abs(pw.mean()) / dw) if dw > 0 else 0.0
++    # fix 6: "A* >= 0.1 throughout" judged on PER-CYCLE amplitudes (each max-to-next-min half swing)
++    dist = max(1, int(0.5 / f_y / (tw[1] - tw[0])))
++    pk, _ = find_peaks(yw, distance=dist)
++    tr, _ = find_peaks(-yw, distance=dist)
++    cyc = [0.5 * (yw[i] - yw[tr[tr > i][0]]) for i in pk if (tr > i).any()]
++    min_cycle_amp = float(min(cyc)) if cyc else 0.0
++    locked_v2 = bool(A >= LOCKIN_A) if settled else bool(len(cyc) > 0 and min_cycle_amp >= LOCKIN_A)
++
+     res = dict(name=name, Ustar=Ustar, mstar=s["mstar"], zeta=s["zeta"], D=D,
+                Re=cfg["Re"], collision=cfg.get("collision"), t_end=float(t[-1]),
+                A_star=float(A), A_star_max=Amax, f_y=float(f_y), f_y_over_fn=float(f_y / fn),
+@@ -131,7 +146,11 @@
+                large_amplitude_branch=bool(locked),
+                f_y_over_fSt0=float(f_y / f_st0), F1=bool(F1), F2=bool(F2), near_resonance=bool(near_res),
+                synchronised=synced, lift_over_motion_freq=float(mult),
+-               F1_posthoc=bool(F1_posthoc), synchronised_posthoc_optionA=synced_posthoc)
++               F1_posthoc=bool(F1_posthoc), synchronised_posthoc_optionA=synced_posthoc,
++               energy_ratio_wholecycles=energy_ratio_wc, energy_cycles=n_whole,
++               energy_check_v2="PASS" if energy_ratio_wc <= ENERGY_TOL else "FAIL",
++               min_cycle_amplitude=min_cycle_amp, large_amplitude_branch_v2=locked_v2,
++               audit_fix_fields="energy_check_v2 (fix 5), large_amplitude_branch_v2 (fix 6); inclusive limits")
+ 
+     fig, ax = plt.subplots(2, 1, figsize=(9, 5), sharex=True)
+     ax[0].plot(t, y, lw=0.7)
+--- a/src/analyze_forced.py
++++ b/src/analyze_forced.py
+@@ -76,6 +76,18 @@
+     settled = bool(dv < max(SETTLE_REL * abs(Cl_v), SETTLE_ABS)
+                    and dy < max(SETTLE_REL * abs(Cl_y), SETTLE_ABS))
+ 
++    # RULE_AUDIT fix 2 (owner-approved 2026-11-27; FUTURE tests only; 'settled' above kept as coded):
++    # settling on two 10-cycle blocks, and a label for points where the wake is not locked to the forcing
++    BLOCK2 = 10
++    blocks2 = []
++    if n_cyc_total - 2 * BLOCK2 >= ramp_cyc:
++        for k in (2, 1):
++            b = span(n_cyc_total - k * BLOCK2, n_cyc_total - (k - 1) * BLOCK2)
++            blocks2.append(project(t[b], cl[b], f))
++    settled_v2 = bool(len(blocks2) == 2
++                      and abs(blocks2[1][0] - blocks2[0][0]) <= max(SETTLE_REL * abs(Cl_v), SETTLE_ABS)
++                      and abs(blocks2[1][1] - blocks2[0][1]) <= max(SETTLE_REL * abs(Cl_y), SETTLE_ABS))
++
+     # how much of the lift is NOT at the forcing frequency (harmonics, beating)
+     resid = cl[s] - np.mean(cl[s]) - (Cl_v * np.cos(2 * np.pi * f * t[s]) + Cl_y * np.sin(2 * np.pi * f * t[s]))
+     frac_other = float(np.std(resid) / np.std(cl[s])) if np.std(cl[s]) > 0 else 0.0
+@@ -87,6 +99,9 @@
+     # Amendment 1 (V03_VALIDATION_PLAN.md, 2026-11-27): frequency-based tests use the
+     # refined estimator: Hann window, 8x zero padding, parabolic peak refinement
+     f_dom_refined = float(fft_peak(t[s], cl[s]))
++    # fix 2: the wake counts as locked if the dominant lift frequency is a whole multiple of f* (2%)
++    mult = f_dom_refined / f
++    wake_locked = bool(abs(mult - max(1, round(mult))) / max(1, round(mult)) <= 0.02)
+ 
+     out = dict(name=name, A_star=A, f_star=f, Ustar_forced=fo["Ustar"], D=cfg["D"], Re=cfg["Re"],
+                shape=cfg["shape"], t_end=cfg["tstar_end"], cycles_total=n_cyc_total,
+@@ -98,7 +113,10 @@
+                f_lift_dominant_plainFFT=f_dom, f_lift_dominant=f_dom_refined,
+                f_lift_estimator="refined (fft_peak), V03 Amendment 1",
+                f_lift_dominant_over_f=f_dom_refined / f,
+-               blocks_Clv_Cly=blocks, settled=settled)
++               blocks_Clv_Cly=blocks, settled=settled,
++               blocks10_Clv_Cly=blocks2, settled_v2=settled_v2,
++               wake_locked_to_forcing=wake_locked, f_lift_dominant_over_f_nearest_multiple=float(mult),
++               audit_fix_fields="settled_v2 + wake_locked_to_forcing (fix 2); inclusive limits")
+     json.dump(out, open(os.path.join(FIG, f"{name}_forced.json"), "w"), indent=2)
+ 
+     fig, ax = plt.subplots(2, 1, figsize=(9, 5.5), sharex=True)

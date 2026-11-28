@@ -681,3 +681,45 @@ T1 PASS (Amendment 1), T2 all PASS, T3 PASS at U* 6/7/7.5, FAIL at U* 5.0 (two w
 - New: CORNERED_VALIDATION_PLAN.md, src/report_crescent_grid.py and
   src/report_square_d80.py (both checked on synthetic cases), and 3 queue
   files.
+
+## 2026-11-27 19:10 — PAUSED (owner) until about late January
+**Stopping.**
+- Test (b) had about 40 min of runs left, plus the pre-registered
+  extensions: more than the owner's ~30 min limit. So it was stopped, not
+  finished.
+- Order:
+  1. stopped both queue loops and their caffeinate wrappers;
+  2. waited until both running jobs (fa20_U7.0_A0.2, A0.3) had written a
+     complete checkpoint (step 10 000);
+  3. stopped them; they resume from it;
+  4. stopped my background waiter loop.
+- Test (b) is not graded and no result was opened.
+- Checked afterwards:
+  - no run_fixed / queue / analysis process;
+  - no caffeinate process;
+  - no crontab, no scheduled tasks, no session cron jobs.
+  - Other processes on this Mac belong to a different project and were
+    not touched.
+
+**Pending, approved (not started):**
+- crescent grid check;
+- square D80 check;
+- D-section benchmark (blocked);
+- audit fixes 2/5/6, saved as patches/audit_fixes_2_5_6.patch, to be
+  applied after test (b) is graded.
+
+**Privacy fix:** figures/rule_audit.json recorded a temporary-folder path
+containing the account's username. Redacted, and rule_audit.py no longer
+writes it.
+
+RESUME.md has the full state and the restart commands.
+
+**Disk use (nothing deleted):** project 3.2 GB.
+- `runs/`: 3.2 GB, NOT in git. It holds:
+  - checkpoints 2.0 GB (73 files);
+  - time series 0.72 GB (143);
+  - field snapshots 0.67 GB (143);
+  - configs and logs 2 MB.
+- `figures/` 28 MB, `.git` 30 MB, code and plans < 1 MB.
+- Recreating every run from scratch: about 64 job-hours (about 35–40 h
+  elapsed at 2 jobs).

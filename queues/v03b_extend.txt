@@ -1,0 +1,8 @@
+# V03 Amendment 2: points NOT settled at 250 t*, extended once to 400 t* (pre-registered; resumes from checkpoint).
+# Known at pause (2026-11-27). ADD any of fa20_U7.0_A0.2-0.6 that also come out "settled": false.
+fa20_U5.0_A0.05  --re 100 --D 20 --tstar 400 --forced-A 0.05 --forced-Ustar 5.0
+fa20_U5.0_A0.1   --re 100 --D 20 --tstar 400 --forced-A 0.1 --forced-Ustar 5.0
+fa20_U5.0_A0.2   --re 100 --D 20 --tstar 400 --forced-A 0.2 --forced-Ustar 5.0
+fa20_U5.0_A0.4   --re 100 --D 20 --tstar 400 --forced-A 0.4 --forced-Ustar 5.0
+fa20_U5.0_A0.5   --re 100 --D 20 --tstar 400 --forced-A 0.5 --forced-Ustar 5.0
+fa20_U7.0_A0.1   --re 100 --D 20 --tstar 400 --forced-A 0.1 --forced-Ustar 7.0

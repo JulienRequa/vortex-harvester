@@ -1,5 +1,13 @@
 # Cornered-shape validation plan (pre-registered 2026-11-27, BEFORE any run below)
 
+> **STATUS 2026-11-27 (project paused by the owner until about late
+> January): every run in this plan is "pending, approved". None started.**
+> - Crescent grid check (§2): pending, approved.
+> - Square D80 check (§3): pending, approved.
+> - D-section benchmark (§1): pending, approved in principle; blocked
+>   (no citable value, shape not coded, orientation undecided).
+> Restart steps: RESUME.md.
+
 ## 0. Owner decisions this plan follows (2026-11-27)
 - **Square: option (a).** The Sohankar FAIL stays on record (VALIDATION_PLAN.md).
   - The square is accepted with a **±30% uncertainty on lift and power**.

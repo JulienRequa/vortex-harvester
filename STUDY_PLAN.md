@@ -1,5 +1,9 @@
 # STUDY_PLAN (in progress; decisions recorded as the owner makes them)
 
+**PAUSED 2026-11-27** (owner) until about late January. See RESUME.md. The
+crescent grid check, square D80 check and D-section benchmark are "pending,
+approved" (CORNERED_VALIDATION_PLAN.md).
+
 Nothing here authorises a main-study run by itself. The hard gate
 (VALIDATION_PLAN.md) still applies to every sharp-cornered shape.
 

@@ -1,0 +1,4 @@
+# RESUME after pause (2026-11-27). V03 Amendment 2 runs still to do. fa20_U7.0_A0.2 resumes from its checkpoint (step 10000).
+fa20_U7.0_A0.2  --re 100 --D 20 --tstar 250 --forced-A 0.2 --forced-Ustar 7.0
+fa20_U7.0_A0.4  --re 100 --D 20 --tstar 250 --forced-A 0.4 --forced-Ustar 7.0
+fa20_U7.0_A0.6  --re 100 --D 20 --tstar 250 --forced-A 0.6 --forced-Ustar 7.0

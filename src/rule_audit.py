@@ -503,7 +503,7 @@ def main():
         except Exception as e:
             ROWS.append(dict(test=fn.__name__, case="(whole block)", expected="run", ok=False,
                              got="CRASH: " + "".join(traceback.format_exception_only(type(e), e)).strip()))
-    out = dict(n=len(ROWS), n_ok=sum(r["ok"] for r in ROWS), rows=ROWS, scratch=TMP)
+    out = dict(n=len(ROWS), n_ok=sum(r["ok"] for r in ROWS), rows=ROWS, scratch="(temporary folder, path not recorded)")
     json.dump(out, open(os.path.join(REPO, "figures", "rule_audit.json"), "w"), indent=2, default=str)
     for r in ROWS:
         print(("ok  " if r["ok"] else "XX  ") + f"[{r['test']}] {r['case']}: expected {r['expected']}, got {r['got']}"

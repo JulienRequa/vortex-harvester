@@ -286,3 +286,12 @@ written before running.
 Grader: `src/report_v03b.py`, committed before the first run.
 Queue: `queues/v03b_airlike.txt`. Cost: 21 × 250 t* at D20, about 1 h with
 2 jobs.
+
+### Amendment 2 status at pause (2026-11-27 18:55, owner paused the project)
+- Not finished, so **not graded**. No result was opened, apart from each
+  finished run's "settled" flag, which decides the pre-registered
+  extensions.
+- 16/21 runs done. fa20_U7.0_A0.2 and A0.3 were stopped at their step-10 000
+  checkpoint and resume automatically. U7 A0.4–0.6 not started.
+- To extend (pre-registered): U5 A0.05, 0.1, 0.2, 0.4, 0.5 and U7 A0.1.
+- Rules and grader unchanged. Restart: RESUME.md §6.
