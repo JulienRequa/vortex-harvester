@@ -22,6 +22,25 @@ Nothing here authorises a main-study run by itself. The hard gate
     CRESCENT_SPEC.md (2026-11-27). Awaiting the owner on: which optimum,
     the Eq. (2.13) reading, and the orientation inference.
 
+- **Square (owner, 2026-11-27): accepted with ±30% lift/power
+  uncertainty** (PAPER_NOTES.md; the Sohankar FAIL stays on record). A D80
+  check may raise this, never lower it (CORNERED_VALIDATION_PLAN.md §3).
+- **Ranking rule (owner, 2026-11-27):** no ranking claim between two
+  shapes unless |P1 − P2| exceeds the combined error bars (e1 + e2).
+- **Gate (owner, 2026-11-27):** lifted for VALIDATION runs on cornered
+  shapes only; main-study runs on cornered shapes stay closed.
+- **Crescent geometry (owner, 2026-11-27): adopted.**
+  - OpUM_P;
+  - y_c ∈ [−0.5, 0.5] with camber β(1 − 4y_c²) (labelled "typo per the
+    printed range");
+  - hollow side upstream (labelled "orientation inferred").
+- **Crescent grid rule (owner, 2026-11-27)** replaces the leak rule:
+  fixed-body runs at 0°, Re 100, on D40, D60 and D80. The crescent's grid
+  is the smallest grid whose St, Cd and rms lift are within 5% of the
+  next finer grid. Pre-registered in CORNERED_VALIDATION_PLAN.md §2.
+- **D-section:** a fixed-body Re 100 benchmark is wanted, but no readable,
+  citable reference value has been found yet (CORNERED_VALIDATION_PLAN.md
+  §1). Orientation not yet decided.
 - **Two-state flag (owner, 2026-11-27; draft rule, part of the method):**
   on every map slice (one f*, amplitudes in order), a pair of neighbouring
   points is **flagged** if mean Cd differs by more than **0.25** or Cl_y
@@ -51,7 +70,8 @@ run, and only after the hard gate is lifted:
    - wall links whose interpolation partner is missing (fallback to plain
      bounce-back);
    - the minimum number of solid cells across the thickness.
-   Any leak at a grid rules that grid out.
+   Any leak at a grid rules that grid out. **[Replaced by the owner's flow
+   rule, 2026-11-27; see "Decided so far".]**
    **[2026-11-27, after the geometry check: this rule is unattainable.]**
    The tips taper to zero thickness, so leaks exist at D40, D60 and D80
    (CRESCENT_SPEC.md §6). The rule as written stays visible; a replacement

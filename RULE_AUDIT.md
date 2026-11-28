@@ -105,7 +105,12 @@ in my synthetic cases, not in the code, and were corrected:
   tolerance; no crossing).
 - The integrator self-test.
 
-## Suggested fixes (NOT applied; each needs the owner's OK, and would apply only to future grading)
+## Suggested fixes — APPROVED by the owner 2026-11-27, for future tests only
+Past verdicts are unchanged. Every test graded before the fixes were
+committed keeps the code it was pre-registered with: v0.3 and its
+Amendment 2 (test (b)) included. Graders for the hand-graded tests are to
+be added (see below). Implementation is recorded at the end of this file.
+Original list:
 - (2) Forced runs: judge settling on longer blocks (e.g. 10 cycles) or on
   a quantity insensitive to unlocked shedding, and report the spectral
   content at the shedding frequency so unlocked points are labelled as

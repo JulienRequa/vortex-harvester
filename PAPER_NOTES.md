@@ -206,3 +206,24 @@ Cheng et al. 2024 (onset ≈ 4.6). Zero-motion check PASS (St, Cd within 0.02%).
   → 4.75–7.75.
 Coarse peak A* = 0.54 at U* = 4.75 (D30 confirmation pending). m* = 20
 sensitivity: lock-in 5.0–7.5 (amplitude rule).
+
+## Square accepted with ±30% lift/power uncertainty (owner decision, 2026-11-27)
+- The square FAILED the pre-registered Sohankar et al. (1998) benchmark:
+  rms lift +25 to +36% at D40, D60 and in Sohankar's own domain. That
+  FAIL stays on record.
+- The owner accepted the square for the study with a **±30% uncertainty on
+  lift and power**. Reasoning (post hoc reference spread, SQUARE_OPTIONS.md):
+  - published 2D square results disagree with each other by 11–22% (St
+    about 15%, Cd 11%, rms lift 22% at Re 100);
+  - our mean Cd is inside the published range;
+  - our St is 2–6% above every published value;
+  - our rms lift is above the directly measured published values;
+  - Sohankar's own Re 200 rms lift changed 27% between their two finest
+    grids (p. 49).
+- A D80 check is pre-registered (CORNERED_VALIDATION_PLAN.md §3). It can
+  only raise this uncertainty, never lower it or tune anything.
+- **Ranking rule for the paper:** no claim that one shape outperforms
+  another unless their power difference exceeds the combined error bars
+  (the bars do not overlap).
+- Paper wording: say plainly that the square did not pass its benchmark and
+  is reported with a wide error bar.

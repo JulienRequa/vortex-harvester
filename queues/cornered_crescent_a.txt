@@ -1,0 +1,3 @@
+# CORNERED_VALIDATION_PLAN.md §2 (pre-registered 2026-11-27). Crescent OpUM_P, fixed, 0 deg, Re 100, 350 t*
+crF_re100_D40_a0  --re 100 --D 40 --shape crescent --angle 0
+crF_re100_D80_a0  --re 100 --D 80 --shape crescent --angle 0

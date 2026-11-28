@@ -661,3 +661,23 @@ T1 PASS (Amendment 1), T2 all PASS, T3 PASS at U* 6/7/7.5, FAIL at U* 5.0 (two w
   queues/v03b_airlike.txt (21 runs).
 - Two-state flag added to STUDY_PLAN (thresholds ΔCd 0.25, ΔCl_y 0.75, set
   from the v0.3 maps; disclosed).
+
+## 2026-11-27 19:00 — owner decisions after test (b) pre-registration
+- Both Amendment 2 deviations accepted. The 5 rule-audit fixes are
+  approved for future tests only, and graders are to be added for the
+  hand-graded tests.
+- Square: option (a), ±30% lift/power uncertainty, recorded in PAPER_NOTES
+  with the ranking rule. The D80 check is pre-registered and can only
+  raise U.
+- Gate lifted for cornered-shape VALIDATION runs only.
+- Crescent geometry adopted. The grid rule (5% vs next finer grid) is
+  pre-registered.
+- D-section: no citable fixed-body Re 100 value could be read.
+  - Chen et al. 2023 (JFM 971 A5, OA): stationary St only as a line in
+    figures.
+  - Chen et al. 2022 (JFM 941 A52): paywalled.
+  - Gupta et al. 2025: none.
+  - Not queued; the owner is told.
+- New: CORNERED_VALIDATION_PLAN.md, src/report_crescent_grid.py and
+  src/report_square_d80.py (both checked on synthetic cases), and 3 queue
+  files.

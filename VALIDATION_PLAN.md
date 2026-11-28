@@ -722,3 +722,10 @@ percentage points).
 D-section, crescent) until the square passes the Sohankar benchmark.** If
 D60 does not fix it, the owner and I decide together before anything else
 runs.
+
+### Gate update (owner, 2026-11-27)
+- The square is accepted under option (a), with ±30% lift/power
+  uncertainty. **The Sohankar FAIL above stays on record.**
+- **The gate is lifted for VALIDATION runs on cornered shapes only.**
+  Main-study runs on cornered shapes stay closed until the owner opens them.
+- Pre-registration for those runs: CORNERED_VALIDATION_PLAN.md.

@@ -1,4 +1,13 @@
-# Crescent: geometry from the source paper (DRAFT, nothing chosen yet)
+# Crescent: geometry from the source paper
+
+**ADOPTED by the owner 2026-11-27:**
+- OpUM_P;
+- y_c ∈ [−0.5, 0.5] with the corrected symmetric camber β(1 − 4y_c²),
+  labelled "typo per the printed range";
+- hollow side upstream, labelled "orientation inferred".
+The leak rule (§6) is replaced by a flow-based grid rule
+(CORNERED_VALIDATION_PLAN.md §2). Earlier draft text below is kept
+unchanged.
 
 Source: S.J. Terrington, M.C. Thompson & K. Hourigan (2025), "Shape
 optimisation to enhance flow-induced vibration of a cylinder using Bayesian

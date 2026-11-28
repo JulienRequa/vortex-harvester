@@ -277,6 +277,12 @@ U* 5–7, m* 50–100", nothing wider.
 - any pair of neighbours that the STUDY_PLAN two-state flag would mark;
 - f_pred against the forcing f* = 1/U*.
 
+**Owner, 2026-11-27 (while the runs were going, before any result was
+seen):** both deviations from the owner's wording are accepted: the
+small-amplitude expectation at U* 5, and the frequency check against the
+free run's own f_y. Reason given: they rest on recorded data and were
+written before running.
+
 Grader: `src/report_v03b.py`, committed before the first run.
 Queue: `queues/v03b_airlike.txt`. Cost: 21 × 250 t* at D20, about 1 h with
 2 jobs.
