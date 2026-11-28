@@ -188,7 +188,7 @@ If this holds, the method is right in the regime the study needs and
 fails only where frequency shift matters (low m*). Testing it needs a
 new, pre-registered check.
 
-## Amendment 2 — test of the air-like-m* hypothesis (owner decision; pre-registered 2026-11-27 16:35, before any of these runs)
+## Amendment 2 — test of the air-like-m* hypothesis (owner decision; pre-registered 2026-11-27, committed 16:33:37 (38bbe81) before the first run started at 16:33:41; the hand-written "16:35" first put here was wrong)
 **Owner decision:** option (b), plus the two-state flag from (a), added to
 STUDY_PLAN.md. **The v0.3 FAIL above stays on record.** The hypothesis
 in the diagnosis stays **untested** until this test is graded.

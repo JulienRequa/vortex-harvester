@@ -649,7 +649,7 @@ Linear-scaling rule FAILS (U* 5: b = 2.1, because the body leaves lock-in at m* 
 ## 2026-11-27 13:20 — v0.3 validation graded: FAIL (T3 at U* 5.0) → STOP
 T1 PASS (Amendment 1), T2 all PASS, T3 PASS at U* 6/7/7.5, FAIL at U* 5.0 (two wake states; the rule follows the low-drag one). 7 pre-registered extensions done; no verdict changed. Diagnosis and an untested hypothesis are recorded, labelled post hoc. Options to the owner. No jobs running.
 
-## 2026-11-27 16:35 — v0.3 decision: option (b) + two-state flag
+## 2026-11-27 16:33 — v0.3 decision: option (b) + two-state flag
 - Owner: test the air-like-m* hypothesis (b); add the two-state flag (a) to
   STUDY_PLAN; the v0.3 FAIL stays.
 - Pre-registered as V03 Amendment 2, before any run. Two facts from the
