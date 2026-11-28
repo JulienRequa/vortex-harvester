@@ -187,3 +187,96 @@ found that at U* 5 the body does NOT lock in at m* 50 (A* 0.125) or 100
 If this holds, the method is right in the regime the study needs and
 fails only where frequency shift matters (low m*). Testing it needs a
 new, pre-registered check.
+
+## Amendment 2 — test of the air-like-m* hypothesis (owner decision; pre-registered 2026-11-27 16:35, before any of these runs)
+**Owner decision:** option (b), plus the two-state flag from (a), added to
+STUDY_PLAN.md. **The v0.3 FAIL above stays on record.** The hypothesis
+in the diagnosis stays **untested** until this test is graded.
+
+**Hypothesis being tested:** a body at air-like m* stays close to
+f* = 1/U*, so a map forced at f* = 1/U* and read with the same rule as T3
+(the first + to − crossing of Cl_v, starting from small amplitude)
+predicts its free response from rest.
+
+### What the free targets actually are (read before writing this; no map run seen)
+The owner's instruction said: "At U* 5 the map should predict no
+sustained oscillation (as the m* 50/100 free runs showed)." The recorded
+calibration runs (figures/v02cal_*_spring.json) say something slightly
+different, and the criteria below follow the records:
+- **m* 50, U* 5** settled at a SMALL sustained amplitude (A* 0.125),
+  energy check PASS.
+- **m* 100, U* 5** was still growing at 3000 t* (block amplitudes 0.066 →
+  0.069 → 0.073), not settled, energy check FAIL.
+
+So the expected result at U* 5 is a **small-amplitude response
+(A0 ≈ 0.1)**, not zero, with no lock-in near A* 0.5 the way m* 10 locked
+in. The owner's wording is kept here so the change is visible.
+
+Second fact, also from the records: at U* 5 the free bodies' frequency is
+**not** exactly 1/U*. f_y/f_n is 0.9625 at m* 50 (−3.75%) and 0.981 at
+m* 100 (−1.9%). At U* 6 and 7 it is 0.998–1.001. The hypothesis's "cannot
+shift frequency" is therefore already only approximately true at U* 5; the
+frequency criterion below tests whether the map's Cl_y explains that
+shift.
+
+| U* | m* | free A* (mean of peaks) | free f_y/f_n | status |
+|---|---|---|---|---|
+| 5.0 | 50 | 0.1248 | 0.9625 | settled, energy PASS |
+| 5.0 | 100 | 0.0618 (last block 0.0726, rising) | 0.9807 | NOT settled, energy FAIL |
+| 6.0 | 50 | 0.4721 | 0.9979 | settled, energy PASS |
+| 6.0 | 100 | 0.4727 | 0.9989 | settled, energy PASS |
+| 7.0 | 50 | 0.3323 | 1.0014 | settled (amplitude rule), energy FAIL |
+| 7.0 | 100 | 0.3282 | 1.0007 | settled (amplitude rule), energy FAIL |
+
+### Runs (21): `fa20_U{5.0,6.0,7.0}_A{0.05,0.1,0.2,0.3,0.4,0.5,0.6}`
+Same setup as Section 1 (circle, Re 100, D20, 250 t*, 3-cycle ramp, analysis
+and settling as coded in analyze_forced.py with Amendment 1). The forcing
+frequency is **f* = 1/U* exactly** (`--forced-Ustar` = U*). Unsettled runs
+are extended once to 400 t*, then graded with a flag. As RULE_AUDIT.md
+finding 2 says, "not settled" is expected at unlocked low-amplitude points
+and Cl_v there is accurate to about ±0.005. That is stated now, not used
+later to excuse a result.
+
+### Grading (one map per U*; a map does not depend on m*)
+A0 = the smallest amplitude where Cl_v goes from + to − (linear
+interpolation), exactly as in T3. If Cl_v ≤ 0 already at A* 0.05, the
+prediction is "no oscillation above 0.05". Cl_y at A0 is interpolated the
+same way. f_pred(A0) uses the formula in Section 1 with the target's own
+m* (50 or 100). Tolerance tol(A) = max(0.10 A, 0.03), as in T3.
+
+How each kind of free target is handled:
+- **Settled, energy PASS** (U* 5 m* 50; U* 6 m* 50 and 100):
+  - amplitude: |A0 − free A*| ≤ tol(free A*);
+  - frequency: f_pred(A0) within 2% of the free run's measured f_y.
+- **Energy FAIL but settled by the amplitude rule** (U* 7 m* 50 and 100):
+  - graded exactly like settled targets, with the flag "target still
+    drifting";
+  - reason: the last 10-period blocks change by < 0.5% each (0.331 →
+    0.332 → 0.333; 0.326 → 0.328 → 0.329), far below the 0.033
+    tolerance;
+  - the comparison with A_star_max is reported, not graded.
+- **Not settled, still growing** (U* 5 m* 100):
+  - amplitude: graded as a lower bound only. PASS if A0 ≥ last-block
+    amplitude − tol, i.e. A0 ≥ 0.0726 − 0.03 = 0.0426. Reason: the body is
+    still growing, so the map must at least predict growth to where it
+    already is. Its end point is unknown;
+  - frequency: reported, not graded (the amplitude it would settle at
+    is unknown).
+
+**PASS at a U*** = every graded criterion for both m* passes.
+**Overall PASS** = U* 5, 6 and 7 all pass. This is what "the map predicts
+the m* 50/100 free responses at all three U*" means here.
+
+**FAIL → STOP**, report, give options; nothing is changed without the
+owner's OK. If PASS, the hypothesis is called "supported at D20, Re 100,
+U* 5–7, m* 50–100", nothing wider.
+
+**Reported, not graded:**
+- mean Cd and Cl_y at every point;
+- any further sign changes of Cl_v;
+- any pair of neighbours that the STUDY_PLAN two-state flag would mark;
+- f_pred against the forcing f* = 1/U*.
+
+Grader: `src/report_v03b.py`, committed before the first run.
+Queue: `queues/v03b_airlike.txt`. Cost: 21 × 250 t* at D20, about 1 h with
+2 jobs.

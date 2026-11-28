@@ -22,6 +22,25 @@ Nothing here authorises a main-study run by itself. The hard gate
     CRESCENT_SPEC.md (2026-11-27). Awaiting the owner on: which optimum,
     the Eq. (2.13) reading, and the orientation inference.
 
+- **Two-state flag (owner, 2026-11-27; draft rule, part of the method):**
+  on every map slice (one f*, amplitudes in order), a pair of neighbouring
+  points is **flagged** if mean Cd differs by more than **0.25** or Cl_y
+  by more than **0.75** between them.
+  - The amplitude interval between a flagged pair is a possible two-state
+    (hysteresis) region, like v0.3 U* 5.0 between A* 0.5 and 0.6.
+  - **No power from a flagged region is reported until a free-vibration
+    run confirms it**: a run at that U* with the study's m*, starting from
+    rest, whose amplitude and frequency must agree with the map's
+    prediction (criteria pre-registered with the study maps).
+  - Where the thresholds come from (disclosed): set from the v0.3 maps.
+    The largest ordinary step between neighbours (A* spacing 0.1) was
+    0.14 in Cd and 0.47 in Cl_y. The known jump was 0.54 and 1.72.
+    The thresholds sit between the two. They apply as written to maps
+    with A* spacing ≤ 0.1; for coarser spacing they need re-deriving
+    before the maps are run.
+  - Coded as `two_state_flags` in src/report_v03b.py (reused by the study
+    grader).
+
 ## Proposed (not adopted): crescent tip-resolution check
 The optimal crescents are about 0.05 D thick (AR ≈ 20), i.e. about 2 cells
 at D40. A tip-resolution check would be pre-registered before any crescent
