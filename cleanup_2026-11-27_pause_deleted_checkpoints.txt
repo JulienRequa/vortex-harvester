@@ -1,0 +1,56 @@
+# Checkpoints deleted 2026-11-27 (owner-approved cleanup during pause).
+# Rule: finished, graded, committed, not marked for extension or restart.
+# Kept: all time series, configs, logs, flow snapshots; checkpoints of fa20_* (test b), v02cal_m100_us5.0, fm20_U5.0_A0.6, fm20_U5.0_A0.7,
+# and the two blown-up runs re200_D20, _diag_U005 (their checkpoint is their only saved state).
+# Re-creatable by rerunning the run's command (see its config.json / queue file).
+# path<TAB>bytes
+runs/_diag_periodic/checkpoint.npz	23841228
+runs/_diag_re200_D20_inletsponge/checkpoint.npz	23441228
+runs/_diag_sponge_all/checkpoint.npz	23841228
+runs/_diag_sponge_out/checkpoint.npz	23841228
+runs/_smoke_test/checkpoint.npz	23141228
+runs/_test_bgk_repro/checkpoint.npz	23121228
+runs/_test_bgk_repro2/checkpoint.npz	23121228
+runs/_test_forced_smoke/checkpoint.npz	23141938
+runs/_test_interp_open/checkpoint.npz	23361228
+runs/_test_regress_20261127/checkpoint.npz	23121228
+runs/_test_repro/checkpoint.npz	23121228
+runs/_test_spring/checkpoint.npz	23641938
+runs/_test_trt/checkpoint.npz	23281228
+runs/fm20_A0.01_U8/checkpoint.npz	27041938
+runs/fm20_U5.0_A0.1/checkpoint.npz	27041938
+runs/fm20_U5.0_A0.2/checkpoint.npz	27041938
+runs/fm20_U5.0_A0.3/checkpoint.npz	27041938
+runs/fm20_U5.0_A0.4/checkpoint.npz	27041938
+runs/fm20_U5.0_A0.5/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.1/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.2/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.3/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.4/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.5/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.6/checkpoint.npz	25541938
+runs/fm20_U6.0_A0.7/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.1/checkpoint.npz	27041938
+runs/fm20_U7.0_A0.2/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.3/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.4/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.5/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.6/checkpoint.npz	25541938
+runs/fm20_U7.0_A0.7/checkpoint.npz	25541938
+runs/fm20_U7.5_A0.1/checkpoint.npz	27041938
+runs/fm20_U7.5_A0.2/checkpoint.npz	27041938
+runs/fm20_U7.5_A0.3/checkpoint.npz	25541938
+runs/fm20_U7.5_A0.4/checkpoint.npz	25541938
+runs/fm20_U7.5_A0.5/checkpoint.npz	25541938
+runs/fm20_U7.5_A0.6/checkpoint.npz	25541938
+runs/fm20_U7.5_A0.7/checkpoint.npz	25541938
+runs/fm20_rep_U5.0/checkpoint.npz	25541938
+runs/fm20_rep_U6.0/checkpoint.npz	25541938
+runs/fm20_rep_U7.0/checkpoint.npz	25541938
+runs/sqS_re100_D40_a0/checkpoint.npz	51243068
+runs/sqS_re200_D40_a0/checkpoint.npz	51243068
+runs/v02cal_m100_us6.0/checkpoint.npz	53041938
+runs/v02cal_m100_us7.0/checkpoint.npz	53041938
+runs/v02cal_m50_us5.0/checkpoint.npz	38041938
+runs/v02cal_m50_us6.0/checkpoint.npz	38041938
+runs/v02cal_m50_us7.0/checkpoint.npz	38041938

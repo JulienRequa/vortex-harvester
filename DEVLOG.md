@@ -723,3 +723,19 @@ RESUME.md has the full state and the restart commands.
 - `figures/` 28 MB, `.git` 30 MB, code and plans < 1 MB.
 - Recreating every run from scratch: about 64 job-hours (about 35–40 h
   elapsed at 2 jobs).
+
+## 2026-11-27 19:25 — push and cleanup (owner-approved)
+- The username in the redacted temp path (old commit) was the Mac account
+  name `julienrequa`; the rest of the path was temporary-folder parts.
+  Owner condition met, so all 28 commits were pushed (5240772..99d1d66).
+- LICENSE kept as is (owner).
+- **Cleanup:** deleted 50 checkpoints, 1405 MB. List:
+  cleanup_2026-11-27_pause_deleted_checkpoints.txt.
+  - Kept, as the owner listed: all time series, configs, logs and flow
+    snapshots; test (b) checkpoints (18); v02cal_m100_us5.0;
+    fm20_U5.0_A0.6 and A0.7.
+  - Also kept: re200_D20 and _diag_U005 (46 MB). They are blown-up runs
+    with no time series, so the checkpoint is their only saved state, and
+    they never finished normally. A conservative exception; the owner can
+    still delete them.
+  - runs/ is now 1.9 GB. Free disk space: 18 → 19 GiB (df).
